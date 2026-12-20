@@ -34,7 +34,7 @@ Each is ignored inline, next to the resource, with its reason:
 - `AVD-AWS-0090`, S3 versioning: it would keep copies of files that every commit rebuilds.
 - `AVD-AWS-0132`, S3 without a customer-managed key: such a key bills monthly.
 - `AVD-AWS-0010`, CloudFront access logs: they bill for their storage, and the [observability](../observability/README.md) module alarms on CloudFront's basic metrics, which have no charge.
-- `AVD-AWS-0011`, CloudFront without WAF: WAF bills monthly; rate limiting is an open decision.
+- `AVD-AWS-0011`, CloudFront without WAF: WAF bills monthly; the app limits sign-in attempts itself ([security](../../../docs/security.md#sign-in-rate-limiting)).
 
 ## First apply
 
