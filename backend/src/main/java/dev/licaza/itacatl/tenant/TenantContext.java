@@ -17,9 +17,9 @@ package dev.licaza.itacatl.tenant;
 public final class TenantContext {
 
   /**
-   * Every business at once, for the public marketplace and the seed: queries are not filtered, and
-   * a new row keeps the tenant it was given. Business IDs start at 1 ({@code ck_business_id}), so
-   * it never names a real business.
+   * Every business at once, for the public marketplace: Hibernate does not filter, and Row-Level
+   * Security (V4) makes it read-only and shows only published menus, so a write here fails.
+   * Business IDs start at 1 ({@code ck_business_id}), so it never names a real business.
    */
   public static final long CROSS_TENANT = 0L;
 

@@ -1,7 +1,7 @@
-# 2. Low-cost production architecture
+# 0002. Low-cost production architecture
 
-- **Status:** Accepted
-- **Date:** 2026-10-16
+**Date:** 2026-10-16  
+**Status:** Accepted
 
 ## Context
 

@@ -1,7 +1,7 @@
-# 4. Server-side sessions in PostgreSQL instead of JWT
+# 0004. Server-side sessions in PostgreSQL instead of JWT
 
-- **Status:** Accepted
-- **Date:** 2026-10-17
+**Date:** 2026-10-17  
+**Status:** Accepted
 
 ## Context
 

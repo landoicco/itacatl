@@ -205,8 +205,7 @@ resource "aws_cloudfront_distribution" "this" {
     origin_access_control_id = aws_cloudfront_origin_access_control.this.id
   }
 
-  # Plain HTTP to the instance: it has no certificate for its address, and its security group
-  # admits only CloudFront (docs/infra-plan.md).
+  # Plain HTTP to the instance: it has no certificate for its address (ADR 0006).
   origin {
     origin_id   = local.api_origin
     domain_name = var.backend_origin_domain_name

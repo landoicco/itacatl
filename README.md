@@ -215,7 +215,8 @@ gh release create v0.1.0 --title "v0.1.0" --notes-file release-desc-body.md
 
 | Document | Contents |
 |---|---|
-| [Project status](docs/status.md) | Where the work stands, what comes next, open decisions, deferred follow-ups, parked ideas |
+| [Roadmap](docs/roadmap.md) | Where the work stands, what comes next, loose ends, ideas on the radar |
+| [Decisions](docs/decisions.md) | Smaller decisions, including rejected and deferred ideas |
 | [Product spec](docs/product-spec.md) | Scope, domain rules, order flow, rework roadmap |
 | [Domain model](docs/domain-model.md) | Tables, tenant integrity, time handling, read and management API, errors, sample data |
 | [Architecture](docs/architecture.md) | Backend and frontend layers, patterns, enforced dependency rules, tests |
@@ -228,7 +229,7 @@ gh release create v0.1.0 --title "v0.1.0" --notes-file release-desc-body.md
 | [Infra plan](docs/infra-plan.md) | AWS architecture, cost rules, work phases |
 | [Terraform](docs/terraform.md) | Stacks, remote state, checks and tests without AWS, first-deploy runbook |
 | [The `aws` profile](docs/aws-profile.md) | How the backend runs in AWS: secrets from Secrets Manager, IAM sign-in to RDS, verified TLS |
-| [ADRs](docs/adr/) | Architecture decisions and their trade-offs |
+| [ADRs](docs/adr/README.md) | Architecture decisions and their trade-offs |
 
 ## Layout
 

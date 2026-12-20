@@ -19,10 +19,15 @@ Alarms that email when something in prod breaks, and one dashboard that graphs w
 - **Memory and disk come from the backend**, whose CloudWatch agent publishes them without a host dimension, so the alarms outlive an instance replacement ([backend module](../backend/README.md)). A hung app is replaced by the backend's own watchdog; these alarms only tell the maintainer.
 - **One dashboard**, a graph per alarm with its threshold drawn in.
 - **In `us-east-1` only.** CloudFront publishes its metrics there, and the module refuses another region, as the frontend's certificate already does.
-- **Left out on purpose**, all billed or of little use at this traffic; candidates for after the launch are in the [status page](../../../docs/status.md#parked-ideas):
+- **Left out on purpose**, all billed or of little use at this traffic:
   - VPC flow logs and CloudFront access logs, billed per GB ingested or stored.
   - RDS Performance Insights and Enhanced Monitoring; CloudWatch's basic RDS metrics are what the alarms need.
   - Application metrics (JVM, HTTP, connection pool) through Micrometer, dozens of custom metrics at about $0.30 each a month.
+- **Candidates once real traffic exists**, each within the free ten metrics and ten alarms ([roadmap](../../../docs/roadmap.md#on-the-radar)):
+  - A metric filter counting the app's `ERROR` logs (ECS JSON), with an alarm when they spike: one custom metric.
+  - An alarm on the backend's `CPUSurplusCreditsCharged`, in case an instance type ignores the standard credit mode.
+  - Two or three Micrometer metrics (JVM heap, HTTP latency, connection pool), filtered, since each one bills.
+  - Database Insights in its free Standard mode, if `db.t4g.micro` supports it.
 
 - **Known limitations:**
   - At a small business's traffic, a few 5xx in a quiet period are a large rate: `cloudfront-5xx` may fire for a handful of errors. A guard on the request count (metric math) is the fix if it gets noisy.

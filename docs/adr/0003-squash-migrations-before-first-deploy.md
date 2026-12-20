@@ -1,7 +1,7 @@
-# 3. Squash migrations until the first production deploy
+# 0003. Squash migrations until the first production deploy
 
-- **Status:** Accepted
-- **Date:** 2026-10-17
+**Date:** 2026-10-17  
+**Status:** Accepted
 
 ## Context
 

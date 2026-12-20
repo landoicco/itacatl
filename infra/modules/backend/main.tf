@@ -107,10 +107,8 @@ resource "aws_ssm_parameter" "origin_secret" {
   value = random_password.origin_secret.result
 }
 
-# The security group admits every CloudFront distribution, other accounts' included; this secret,
-# which only this deployment's distribution adds, is what the app checks. It lives in the state,
-# which is encrypted and private. Rotating it: replace it with -replace, apply, and start an
-# instance refresh, since the app reads it only at start.
+# What the app checks to tell this deployment's distribution from any other CloudFront one
+# (ADR 0006). It lives in the state, which is encrypted and private. Rotation: see the README.
 resource "random_password" "origin_secret" {
   length  = 48
   special = false

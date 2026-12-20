@@ -1,7 +1,7 @@
-# 6. A secret origin header between CloudFront and the backend, without TLS
+# 0006. A secret origin header between CloudFront and the backend, without TLS
 
-- **Status:** Accepted
-- **Date:** 2026-11-27
+**Date:** 2026-11-27  
+**Status:** Accepted
 
 ## Context
 

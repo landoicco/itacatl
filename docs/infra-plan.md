@@ -8,13 +8,13 @@ The infrastructure is **deploy-ready but kept off**: it is checked on every PR w
 
 The same application image runs locally and in AWS; only configuration changes. Product scope lives in [product-spec.md](product-spec.md).
 
-Assumptions: the account has no credits or 12-month free tier (only *always-free*), the region is `us-east-1`, and the `licaza.dev` hosted zone already exists in Route 53.
+Assumptions: the account has no credits or 12-month free tier (only *always-free*), the region is `us-east-1`, and, if a domain is used, its Route 53 hosted zone already exists (the domain is a deployment setting, see [Open decisions](#open-decisions)).
 
 ## Architecture
 
 ```mermaid
 flowchart LR
-    user([Browser]) -->|"app domain<br/>Route 53 alias, ACM"| cf[CloudFront]
+    user([Browser]) -->|"optional own domain<br/>Route 53 alias, ACM"| cf[CloudFront]
     cf -->|"/* (OAC)"| s3[("S3<br/>frontend build")]
     cf -->|"/api/*<br/>CloudFront prefix list only,<br/>secret origin header"| ec2
     subgraph vpc ["VPC: 2 AZs, no NAT"]
@@ -103,20 +103,7 @@ WhatsApp messages are billed by Meta per conversation and are capped by the limi
 
 ## Terraform layout
 
-```
-infra/
-├── bootstrap/          # state bucket
-├── modules/
-│   ├── network/        # VPC, public and private subnets, no NAT
-│   ├── frontend/       # S3 + CloudFront + OAC + ACM
-│   ├── backend/        # ECR, launch template, ASG, IAM, security group
-│   ├── database/       # RDS
-│   ├── notifications/  # SQS, DLQ, Lambda
-│   └── observability/  # alarms, dashboard
-├── envs/
-│   └── prod/
-└── lambdas/            # notification sender
-```
+The layout and the role of each directory are in the [Terraform guide](terraform.md#layout). Not built yet: a `notifications` module (SQS, DLQ, Lambda) and a `lambdas/` directory for the notification sender.
 
 - State in S3 with `use_lockfile`.
 - `default_tags` on the provider: `Project`, `Env`, `ManagedBy`.
@@ -132,7 +119,7 @@ The infrastructure is finished when it is **deploy-ready**: on the day the maint
 2. The module joins `envs/prod`, and the stack's tests check how it is wired to the others.
 3. Its cost fits the [estimate](#estimated-monthly-cost-if-left-running).
 4. Docs: the module's README, the tests table of the [Terraform guide](terraform.md), its step in the runbook, and what to check about it on the first apply, such as values a mock cannot verify against AWS (instance types, engine versions).
-5. The status page is updated.
+5. The [roadmap](roadmap.md) is updated.
 
 ### Deploy-ready
 
@@ -204,6 +191,6 @@ One PR per module, in this order; each joins `envs/prod` in the same PR, so the 
 
 ## Open decisions
 
-None open. Settled: sign-in rate limiting in Spring with Bucket4j ([security](security.md#sign-in-rate-limiting)), and a secret origin header between CloudFront and the backend, with the hop left unencrypted ([ADR 0006](adr/0006-origin-secret-header.md)).
+None open. Settled: sign-in rate limiting in Spring with Bucket4j ([security](security.md#sign-in-rate-limiting)), and a secret origin header between CloudFront and the backend, with the hop left unencrypted ([ADR 0006](adr/0006-origin-secret-header.md)). Deferred on purpose, each with its trigger: edge protection through CloudFront's flat-rate plan ([D-002](decisions.md#d-002--2026-11-27--edge-protection-through-cloudfronts-free-flat-rate-plan)) and TLS on the hop ([D-003](decisions.md#d-003--2026-11-27--tls-on-the-hop-from-cloudfront-to-the-backend)).
 
 The production domain is not a decision of the code: it depends on which business launches the marketplace, so it is a deployment setting, like the seed file. The `frontend` module takes it as an optional input and serves on CloudFront's own domain without one.
