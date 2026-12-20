@@ -105,10 +105,10 @@ run "plain_http_is_denied" {
 |---|---|
 | `bootstrap/tests/state.tftest.hcl` | A per-account bucket that is versioned, encrypted, never public and TLS only, keeping the newest old versions; invalid names and retention are rejected |
 | `modules/network/tests/network.tftest.hcl` | Public and private subnets in two zones, with only the public route table reaching the internet and nothing open by default; invalid zone counts and ranges are rejected |
-| `modules/database/tests/database.tftest.hcl` | A private, single-AZ, encrypted database with backups, deletion protection, a final snapshot, an RDS-managed password, IAM sign-in and TLS; turning backups off is rejected |
+| `modules/database/tests/database.tftest.hcl` | A private, single-AZ, encrypted database with backups, deletion protection, a final snapshot, an RDS-managed password, IAM sign-in and TLS; one subnet or backups turned off is rejected |
 | `modules/backend/tests/backend.tftest.hcl` | One spot instance, reachable only from CloudFront and reaching only the database and HTTPS; least-privilege IAM; the origin secret as a SecureString; the user data, CloudWatch agent and watchdog wiring; scanned, immutable images; invalid subnets and instance types are rejected |
-| `modules/frontend/tests/frontend.tftest.hcl` | A private bucket read only by this distribution; HTTPS, SPA routing and the cheapest price class; `/api/*` uncached to the backend with the origin secret; certificate and DNS only when a domain is given |
-| `modules/observability/tests/observability.tftest.hcl` | The alarms and the dashboard stay within CloudWatch's free tier, cover the backend, CloudFront and the database, and email when they fire and clear |
+| `modules/frontend/tests/frontend.tftest.hcl` | A private bucket read only by this distribution; HTTPS, SPA routing and the cheapest price class; `/api/*` uncached to the backend with the origin secret; certificate and DNS only when a domain is given; a domain outside `us-east-1` or a name too long for the bucket is rejected |
+| `modules/observability/tests/observability.tftest.hcl` | The alarms and the dashboard stay within CloudWatch's free tier, cover the backend, CloudFront and the database, and email when they fire and clear; an invalid email or a region other than `us-east-1` is rejected |
 | `envs/prod/tests/prod.tftest.hcl` | How prod wires the modules: names, subnets, CloudFront's `/api` origin and its secret, and the alarms watching this environment's resources |
 
 Each module tests its own properties; a stack's tests only check how it joins the modules, so a property is asserted once.

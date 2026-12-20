@@ -191,6 +191,6 @@ One PR per module, in this order; each joins `envs/prod` in the same PR, so the 
 
 ## Open decisions
 
-None open. Settled: sign-in rate limiting in Spring with Bucket4j ([security](security.md#sign-in-rate-limiting)), and a secret origin header between CloudFront and the backend, with the hop left unencrypted ([ADR 0006](adr/0006-origin-secret-header.md)).
+None open. Settled: sign-in rate limiting in Spring with Bucket4j ([security](security.md#sign-in-rate-limiting)), and a secret origin header between CloudFront and the backend, with the hop left unencrypted ([ADR 0006](adr/0006-origin-secret-header.md)). Deferred on purpose, each with its trigger: edge protection through CloudFront's flat-rate plan ([D-002](decisions.md#d-002--2026-11-27--edge-protection-through-cloudfronts-free-flat-rate-plan)) and TLS on the hop ([D-003](decisions.md#d-003--2026-11-27--tls-on-the-hop-from-cloudfront-to-the-backend)).
 
 The production domain is not a decision of the code: it depends on which business launches the marketplace, so it is a deployment setting, like the seed file. The `frontend` module takes it as an optional input and serves on CloudFront's own domain without one.

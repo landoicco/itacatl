@@ -4,8 +4,8 @@ Where the work stands and what comes next. Product slices are detailed in the [r
 
 ## Now
 _Updated 2026-12-20_
-- **Branch:** `docs/handoff-format`: move the state docs and the ADRs to the handoff formats (D-004), and apply a whole-repo docs review.
-- **Done:** on this branch, `docs/status.md` split into this page and [decisions](decisions.md), ADRs reformatted with an [index](adr/README.md), outdated docs and comments fixed. Before it: [v0.2.0](https://github.com/landoicco/itacatl/releases) (tenant isolation), infra Phases 1 and 2 except `notifications`, and #64 (origin header, sign-in rate limiting).
+- **Branch:** `docs/handoff-format`: move the state docs and the ADRs to the handoff formats ([D-004](decisions.md#d-004--2026-12-20--state-docs-follow-the-handoff-formats)), and apply a whole-repo docs review.
+- **Done:** on this branch, `docs/status.md` split into this page and [decisions](decisions.md), ADRs reformatted with an [index](adr/README.md), outdated docs and comments fixed. Before it: [v0.2.0](https://github.com/landoicco/itacatl/releases) (tenant isolation), infra Phase 1 and Phase 2 except `notifications` and the runbook's last step, and #64 (origin header, sign-in rate limiting).
 - **Infrastructure:** ready but off; nothing is created in AWS until the maintainer launches, under a hard $30/month ceiling ([cost rules](infra-plan.md#cost-rules)).
 - **In progress / uncommitted:** nothing; the PR is not opened yet.
 - **Next:** open the PR, run `/code-review high`, merge; then Phase 3 of the infra plan: Infracost and the arm64 image build in CI.
@@ -26,14 +26,14 @@ _Updated 2026-12-20_
 - The slug is resolved more than once per management request ([tenant isolation](tenant-isolation.md#known-limitations)): only if it shows up in profiling.
 
 ## On the radar
-- Catalog mode for physical stores: stock on the item instead of a dated menu, pay at pickup; slice 4 must not tie orders to dated menus so tightly that this needs a rewrite.
+- Catalog mode for physical stores, a second offer mode per vertical ([D-005](decisions.md#d-005--2026-12-20--catalog-mode-for-physical-stores)).
 - Package-by-module backend with Spring Modulith.
 - An optional color per item, for the UI.
 - Per-vertical copy in the locale catalogs ([i18n](i18n.md#known-limitations)).
 - A flow video in the README, once more screens exist.
 - More observability once real traffic exists, within CloudWatch's free metrics and alarms: an `ERROR` log metric filter, a `CPUSurplusCreditsCharged` alarm, a few Micrometer metrics, Database Insights Standard ([observability module](../infra/modules/observability/README.md)).
-- Edge protection through CloudFront's free flat-rate plan (D-002).
-- TLS on the hop from CloudFront to the backend (D-003).
+- Edge protection through CloudFront's free flat-rate plan ([D-002](decisions.md#d-002--2026-11-27--edge-protection-through-cloudfronts-free-flat-rate-plan)).
+- TLS on the hop from CloudFront to the backend ([D-003](decisions.md#d-003--2026-11-27--tls-on-the-hop-from-cloudfront-to-the-backend)).
 
 ## Done
 - 2026-11-27 · #64: secret origin header and sign-in rate limiting.

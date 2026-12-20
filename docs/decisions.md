@@ -27,3 +27,10 @@ Big technical decisions live as ADRs in [docs/adr/](adr/README.md).
 - **Context:** the project's state lived in `docs/status.md`, a format of its own, and dropped ideas were not recorded.
 - **Decision:** `docs/roadmap.md` for the state, `docs/decisions.md` for smaller decisions, including rejected and deferred ideas, and ADRs with an index, all in fixed formats.
 - **Why:** the same layout in every repo lets an assistant or a contributor resume from the docs alone, and a recorded rejection stops the same idea from being proposed again.
+
+### D-005 · 2026-12-20 · Catalog mode for physical stores
+- **Status:** Deferred
+- **Context:** a hardware or stationery store has a standing catalog, not a dated menu.
+- **Decision:** a second offer mode, chosen per vertical next to dynamic menus: stock on the item, customers order ahead and pay at pickup; large catalogs need search, categories, pagination and bulk import.
+- **Why:** the core flow for dynamic menus comes first; slice 4 must not tie orders to dated menus so tightly that this needs a rewrite.
+- **Revisit when:** dynamic menus and reservations are done, or a store vertical is chosen.
