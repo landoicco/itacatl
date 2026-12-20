@@ -5,10 +5,10 @@ Where the work stands and what comes next. Product slices are detailed in the [r
 ## Now
 _Updated 2026-12-20_
 - **Branch:** `docs/handoff-format`: move the state docs and the ADRs to the handoff formats ([D-004](decisions.md#d-004--2026-12-20--state-docs-follow-the-handoff-formats)), and apply a whole-repo docs review.
-- **Done:** on this branch, `docs/status.md` split into this page and [decisions](decisions.md), ADRs reformatted with an [index](adr/README.md), outdated docs and comments fixed. Before it: [v0.2.0](https://github.com/landoicco/itacatl/releases) (tenant isolation), infra Phase 1 and Phase 2 except `notifications` and the runbook's last step, and #64 (origin header, sign-in rate limiting).
+- **Done:** on this branch, `docs/status.md` split into this page and [decisions](decisions.md), ADRs reformatted with an [index](adr/README.md), outdated docs and comments fixed, `/code-review high` findings applied (catalog mode recorded as [D-005](decisions.md#d-005--2026-12-20--catalog-mode-for-physical-stores)). Before it: [v0.2.0](https://github.com/landoicco/itacatl/releases) (tenant isolation), infra Phase 1 and Phase 2 except `notifications` and the runbook's last step, and #64 (origin header, sign-in rate limiting).
 - **Infrastructure:** ready but off; nothing is created in AWS until the maintainer launches, under a hard $30/month ceiling ([cost rules](infra-plan.md#cost-rules)).
-- **In progress / uncommitted:** nothing; the PR is not opened yet.
-- **Next:** open the PR, run `/code-review high`, merge; then Phase 3 of the infra plan: Infracost and the arm64 image build in CI.
+- **In progress / uncommitted:** nothing; the branch is pushed, the PR is not opened yet.
+- **Next:** open the PR and merge it; then Phase 3 of the infra plan: Infracost and the arm64 image build in CI.
 - **Open questions:** none.
 
 ## Next
