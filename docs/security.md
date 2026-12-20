@@ -270,7 +270,7 @@ How it is wired in:
 - **The client address.** Locally it is the connection's. Behind CloudFront every connection comes from CloudFront, which appends the viewer's address to `X-Forwarded-For`; the `aws` profile (`itacatl.sign-in.trust-forwarded-for`) takes its **last** entry, the one CloudFront saw. Earlier entries are whatever the client sent. Trusting the header is safe only because of the [origin verification](#origin-verification): nothing reaches the app without going through CloudFront.
 - **Settings:** `itacatl.sign-in.attempts-per-address`, `attempts-per-email` (per address, as above) and `window`. The test profile lifts the limits, because many tests sign in from the same address in one shared context.
 
-Why Spring and not CloudFront's WAF: WAF bills monthly outside CloudFront's flat-rate plans and counts only per address, while a credential-stuffing attack spreads over many. The cost is that limited requests still reach the instance; an edge limit is a later option ([status](status.md#parked-ideas)).
+Why Spring and not CloudFront's WAF: WAF bills monthly outside CloudFront's flat-rate plans and counts only per address, while a credential-stuffing attack spreads over many. The cost is that limited requests still reach the instance; an edge limit is a later option ([D-002](decisions.md)).
 
 ## Origin verification
 

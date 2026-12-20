@@ -19,7 +19,7 @@ Alarms that email when something in prod breaks, and one dashboard that graphs w
 - **Memory and disk come from the backend**, whose CloudWatch agent publishes them without a host dimension, so the alarms outlive an instance replacement ([backend module](../backend/README.md)). A hung app is replaced by the backend's own watchdog; these alarms only tell the maintainer.
 - **One dashboard**, a graph per alarm with its threshold drawn in.
 - **In `us-east-1` only.** CloudFront publishes its metrics there, and the module refuses another region, as the frontend's certificate already does.
-- **Left out on purpose**, all billed or of little use at this traffic; candidates for after the launch are in the [status page](../../../docs/status.md#parked-ideas):
+- **Left out on purpose**, all billed or of little use at this traffic; candidates for after the launch are on the [roadmap](../../../docs/roadmap.md#on-the-radar):
   - VPC flow logs and CloudFront access logs, billed per GB ingested or stored.
   - RDS Performance Insights and Enhanced Monitoring; CloudWatch's basic RDS metrics are what the alarms need.
   - Application metrics (JVM, HTTP, connection pool) through Micrometer, dozens of custom metrics at about $0.30 each a month.
