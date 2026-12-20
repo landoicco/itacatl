@@ -1,7 +1,7 @@
-# 1. Rewrite the existing Flyway migrations for PostgreSQL
+# 0001. Rewrite the existing Flyway migrations for PostgreSQL
 
-- **Status:** Accepted
-- **Date:** 2026-10-15
+**Date:** 2026-10-15  
+**Status:** Accepted
 
 ## Context
 
@@ -14,7 +14,7 @@ Two other things came up while doing this:
 - With Spring Boot 4, Flyway's auto-configuration lives in `spring-boot-starter-flyway`. The project only had `flyway-core`, so the migrations were not running at all.
 - Tests used H2 in MySQL mode with Flyway disabled and `ddl-auto=create-drop`, so the migrations were never exercised by the build.
 
-## Options
+### Options
 
 1. **Keep `V1`–`V3` and add a `V4`** that converts the schema. It is not possible: the earlier files already fail on PostgreSQL, so `V4` would never be reached on a fresh database.
 2. **Squash everything into a new baseline `V1`.** It gives a cleaner history, but it hides how the schema evolved and the file would soon be replaced by the fonda domain anyway.

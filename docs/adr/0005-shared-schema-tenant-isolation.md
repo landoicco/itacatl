@@ -1,7 +1,7 @@
-# 5. One shared schema, isolated by Hibernate and Row-Level Security
+# 0005. One shared schema, isolated by Hibernate and Row-Level Security
 
-- **Status:** Accepted
-- **Date:** 2026-10-31
+**Date:** 2026-10-31  
+**Status:** Accepted
 
 ## Context
 
