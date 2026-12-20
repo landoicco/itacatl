@@ -21,3 +21,9 @@ Big technical decisions live as ADRs in [docs/adr/](adr/README.md).
 - **Decision:** add a certificate for an origin name, kept across spot replacements.
 - **Why:** a certificate needs a domain, and the domain is an optional deployment setting.
 - **Revisit when:** a deployment has its own domain.
+
+### D-004 · 2026-12-20 · State docs follow the handoff formats
+- **Status:** Accepted
+- **Context:** the project's state lived in `docs/status.md`, a format of its own, and dropped ideas were not recorded.
+- **Decision:** `docs/roadmap.md` for the state, `docs/decisions.md` for smaller decisions, including rejected and deferred ideas, and ADRs with an index, all in fixed formats.
+- **Why:** the same layout in every repo lets an assistant or a contributor resume from the docs alone, and a recorded rejection stops the same idea from being proposed again.
