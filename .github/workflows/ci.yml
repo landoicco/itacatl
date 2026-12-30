@@ -83,6 +83,8 @@ jobs:
       # Misconfigurations, of every severity. Accepted findings are ignored inline, with a reason.
       # The flake pins Trivy's version, so its check for a newer one is only noise
       - run: trivy config --exit-code 1 --skip-version-check infra
+      # Fails on a resource type that infra/resource-types.txt does not price (cost ceiling)
+      - run: infra/check-resource-types.sh
       # One block per stack and per module
       - name: bootstrap
         run: |

@@ -4,7 +4,7 @@
 
 Make the application deployable to AWS with Terraform in a single environment, `prod`, built to be as cheap as possible. The target customers are small businesses, so the platform has to run at a cost that a marketplace of modest *fondas* can carry.
 
-The infrastructure is **deploy-ready but kept off**: it is checked on every PR without access to AWS (format, lint, security scan, tests against a mocked provider, cost estimate), and applied by the maintainer from their machine only to capture evidence, then destroyed. CI never gets AWS credentials. The design is recorded in [ADR 0002](adr/0002-low-cost-production-architecture.md); how the code is written, checked and deployed, in the [Terraform guide](terraform.md).
+The infrastructure is **deploy-ready but kept off**: it is checked on every PR without access to AWS (format, lint, security scan, tests against a mocked provider, cost checks), and applied by the maintainer from their machine only to capture evidence, then destroyed. CI never gets AWS credentials. The design is recorded in [ADR 0002](adr/0002-low-cost-production-architecture.md); how the code is written, checked and deployed, in the [Terraform guide](terraform.md).
 
 The same application image runs locally and in AWS; only configuration changes. Product scope lives in [product-spec.md](product-spec.md).
 
@@ -81,23 +81,30 @@ Each box names the module that creates it. The private subnets share a route tab
 | No load balancer | ~$17/month. CloudFront terminates TLS and reaches the instance directly |
 | No Multi-AZ by default | Doubles the database cost. The ASG and RDS backups cover the failures a small marketplace can tolerate |
 | No interface VPC endpoints | ~$7/month each |
-| Spot only for compute | About a third of the on-demand price. No on-demand fallback; several instance types and zones keep interruptions short |
+| Spot only for compute, with a maximum price | About half the on-demand price. No on-demand fallback; several instance types and zones keep interruptions short. The maximum price ($0.0125/hour) is what bounds compute in the ceiling ([D-008](decisions.md#d-008--2026-12-29--the-cost-ceiling-is-checked-offline-not-by-infracost)) |
 | Short log retention | 14 days |
 | AWS Budgets with alerts | Catches anything left running after an ephemeral apply. Configured on the account, outside this repository, as one of the runbook's [account prerequisites](terraform.md#account-prerequisites) |
 
 ### Estimated monthly cost if left running
 
-Approximate prices in `us-east-1` (spot for EC2, on-demand for the rest), before Infracost validates them. Spot prices move, so the ceiling leaves room above the estimate:
+Prices in `us-east-1`, from the JSON files behind AWS's pricing pages, taken on 2026-12-29, over 730 hours. *Typical* uses that day's spot price; *worst* is the most the fixed part can cost, which CI enforces ([D-008](decisions.md#d-008--2026-12-29--the-cost-ceiling-is-checked-offline-not-by-infracost)):
 
-| Item | USD/month |
-|---|---|
-| EC2 2 GB Graviton spot (`t4g.small` or similar) + 8 GB EBS | ~5 |
-| Public IPv4 address | ~4 |
-| RDS `db.t4g.micro` single-AZ + 20 GB | ~14 |
-| Secrets Manager (database master password) | ~0.40 |
-| S3, CloudFront, ECR, SQS, Lambda | ~1 |
-| CloudWatch (alarms, custom metrics and the dashboard within the free tier; logs beyond 5 GB) | ~0–1 |
-| **Total** | **~24–25** |
+| Item | Typical | Worst |
+|---|---|---|
+| EC2 spot (`t4g.small` at $0.0077/hour; worst at the $0.0125 cap) + 8 GB gp3 | 6.26 | 9.77 |
+| Public IPv4 address ($0.005/hour) | 3.65 | 3.65 |
+| RDS `db.t4g.micro` single-AZ ($0.016/hour) + 20 GB gp3 | 13.98 | 13.98 |
+| Secrets Manager (database master password) | 0.40 | 0.40 |
+| Usage: S3, CloudFront, ECR, CloudWatch, mostly within the always-free tiers | ~1 | 2 (allowance) |
+| **Total** | **~25.29** | **29.80** |
+
+**How it is enforced.** `infra/envs/prod/tests/cost.tftest.hcl` computes the worst column from the values prod sets in its `main.tf` locals and the prices committed in the test, and fails above $30; a database class with no price there fails too. `infra/resource-types.txt` lists every resource type the stacks declare as fixed (a row above), usage (inside the allowance) or free, and `infra/check-resource-types.sh` fails CI on a type it does not list, so nothing billable joins without being priced. To recheck a price, read it from the [AWS Pricing Calculator](https://calculator.aws) and update the test and this table together.
+
+**What it does not bound:**
+- **Traffic.** CloudFront, logs and requests are covered by the allowance and the free tiers, not capped. CloudFront's flat-rate plan would cap them ([D-002](decisions.md#d-002--2026-11-27--edge-protection-through-cloudfronts-free-flat-rate-plan)); a budget action that stops prod is deferred ([D-009](decisions.md#d-009--2026-12-29--a-budget-action-that-stops-prod-at-the-ceiling)).
+- **The database's CPU surplus credits.** RDS runs T instances in unlimited mode and cannot turn it off; the `database-cpu-surplus-charged` alarm reports any charge.
+- **Prices themselves.** They are refreshed by hand when AWS changes them.
+- **Availability under the cap.** Above the spot cap in both zones the backend stays down until the price drops; that day only `t4g.small` was below it ([backend module](../infra/modules/backend/README.md)).
 
 WhatsApp messages are billed by Meta per conversation and are capped by the limits in the product spec.
 
@@ -117,14 +124,14 @@ The infrastructure is finished when it is **deploy-ready**: on the day the maint
 
 1. CI passes `fmt`, `tflint`, `validate`, `terraform-docs` and the mocked tests; from the `backend` module on, `trivy` finds nothing that was not accepted on purpose.
 2. The module joins `envs/prod`, and the stack's tests check how it is wired to the others.
-3. Its cost fits the [estimate](#estimated-monthly-cost-if-left-running).
+3. Its cost fits the [estimate](#estimated-monthly-cost-if-left-running): its resource types are in `infra/resource-types.txt` and the worst-month test still passes.
 4. Docs: the module's README, the tests table of the [Terraform guide](terraform.md), its step in the runbook, and what to check about it on the first apply, such as values a mock cannot verify against AWS (instance types, engine versions).
 5. The [roadmap](roadmap.md) is updated.
 
 ### Deploy-ready
 
 1. **Complete:** every module except `notifications` is in `envs/prod`. Only the account prerequisites, listed in the [runbook](terraform.md#account-prerequisites), are set up by hand: the hosted zone, AWS Budgets and the maintainer's sign-in.
-2. **Checked without AWS:** everything above, plus an Infracost estimate within the $30 ceiling in CI.
+2. **Checked without AWS:** everything above, plus the [cost checks](#estimated-monthly-cost-if-left-running) in CI: the worst month within the $30 ceiling, and every resource type priced.
 3. **The application is ready for AWS:** the `aws` profile is complete (database access through IAM, secrets from Secrets Manager, ECS JSON logs), and the backend image builds for arm64, the architecture of the Graviton instances.
 4. **The runbook goes end to end:** from an empty account to a running app with a smoke test, and back to nothing with a destroy, with exact commands. It covers destroying a database under deletion protection and what happens to its final snapshot, and gathers the first-apply checks of every module.
 5. **No open decision blocks it:** each one in the [list below](#open-decisions) is settled or deferred on purpose with its known limitation.
@@ -173,7 +180,7 @@ One PR per module, in this order; each joins `envs/prod` in the same PR, so the 
 ### Phase 3: CI
 - [x] `fmt`, `tflint`, `validate` and `terraform test` on PRs, with no AWS credentials, through the flake's `infra` shell (brought forward to Phase 1)
 - [x] `trivy` on PRs (brought forward to the `backend` module)
-- [ ] Add `infracost` to `flake.nix` (free API key, kept out of the repository) and run it on PRs
+- [x] Check the cost ceiling on PRs, offline: the worst month priced in a mocked test and every resource type priced in an allowlist, instead of Infracost, which needs an account ([estimate](#estimated-monthly-cost-if-left-running), [D-008](decisions.md#d-008--2026-12-29--the-cost-ceiling-is-checked-offline-not-by-infracost))
 - [x] Build the backend image for arm64 too, in the `Docker images` job
 
 **Done when:** the infrastructure is [deploy-ready](#deploy-ready), which closes release `v0.3.0` ([D-006](decisions.md#d-006--2026-12-29--the-next-release-is-v030-deploy-ready-infrastructure-on-the-current-product)).
@@ -191,6 +198,6 @@ One PR per module, in this order; each joins `envs/prod` in the same PR, so the 
 
 ## Open decisions
 
-None open. Settled: sign-in rate limiting in Spring with Bucket4j ([security](security.md#sign-in-rate-limiting)), and a secret origin header between CloudFront and the backend, with the hop left unencrypted ([ADR 0006](adr/0006-origin-secret-header.md)). Deferred on purpose, each with its trigger: edge protection through CloudFront's flat-rate plan ([D-002](decisions.md#d-002--2026-11-27--edge-protection-through-cloudfronts-free-flat-rate-plan)) and TLS on the hop ([D-003](decisions.md#d-003--2026-11-27--tls-on-the-hop-from-cloudfront-to-the-backend)).
+None open. Settled: sign-in rate limiting in Spring with Bucket4j ([security](security.md#sign-in-rate-limiting)), and a secret origin header between CloudFront and the backend, with the hop left unencrypted ([ADR 0006](adr/0006-origin-secret-header.md)). Deferred on purpose, each with its trigger: edge protection through CloudFront's flat-rate plan ([D-002](decisions.md#d-002--2026-11-27--edge-protection-through-cloudfronts-free-flat-rate-plan)), TLS on the hop ([D-003](decisions.md#d-003--2026-11-27--tls-on-the-hop-from-cloudfront-to-the-backend)), and a budget action that stops prod at the ceiling ([D-009](decisions.md#d-009--2026-12-29--a-budget-action-that-stops-prod-at-the-ceiling)).
 
 The production domain is not a decision of the code: it depends on which business launches the marketplace, so it is a deployment setting, like the seed file. The `frontend` module takes it as an optional input and serves on CloudFront's own domain without one.

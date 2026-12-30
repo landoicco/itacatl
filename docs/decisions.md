@@ -47,3 +47,17 @@ Big technical decisions live as ADRs in [docs/adr/](adr/README.md).
 - **Decision:** the `Docker images` job registers QEMU with `tonistiigi/binfmt` and runs the runbook's `docker buildx build --platform linux/arm64`, on the same x86 runner.
 - **Why:** it checks the deploy path itself, the cross-build from an x86 machine, and only the final stage runs under emulation, so the build stays fast. The `binfmt` image runs privileged, so it is pinned by digest like the actions are by SHA; Dependabot does not update an image named in a `run:` step, so a new digest is taken by hand (`docker buildx imagetools inspect tonistiigi/binfmt`) when emulation needs a newer QEMU.
 - **Rejected:** GitHub's native arm64 runner, faster but it skips the cross-build the maintainer runs; `docker/setup-qemu-action` and `setup-buildx-action`, two more dependencies that pull the same `binfmt` image.
+
+### D-008 · 2026-12-29 · The cost ceiling is checked offline, not by Infracost
+- **Status:** Accepted
+- **Context:** the deploy-ready definition ([D-006](#d-006--2026-12-29--the-next-release-is-v030-deploy-ready-infrastructure-on-the-current-product)) asked for an Infracost estimate within the $30 ceiling in CI, which needs an account at Infracost for its pricing API.
+- **Decision:** bound every source of cost in the code instead. `infra/resource-types.txt` lists each resource type the stacks may declare as fixed, usage or free, and CI fails on a type it does not list. `envs/prod/tests/cost.tftest.hcl` prices prod's worst month (the values prod sets in its locals, AWS's prices committed in the test) and fails above $30. Compute is bounded by a maximum spot price of $0.0125/hour, since AWS otherwise caps spot at the on-demand price, which would allow about $47/month.
+- **Why:** no account at a third party, and the check gives certainty for the fixed part of the bill, where Infracost only multiplied usage assumptions. A rule that tests enforce is also easier to defend than a report. What it cannot bound is listed with the [estimate](infra-plan.md#estimated-monthly-cost-if-left-running).
+- **Rejected:** Infracost, needs an account; a self-hosted pricing API, still needs the key to download prices; tools that read a `terraform plan`, which needs AWS credentials; the AWS Price List API, the same.
+
+### D-009 · 2026-12-29 · A budget action that stops prod at the ceiling
+- **Status:** Deferred
+- **Context:** AWS Budgets, an account prerequisite, only emails; usage costs are not bounded in code ([D-008](#d-008--2026-12-29--the-cost-ceiling-is-checked-offline-not-by-infracost)).
+- **Decision:** a budget action that stops the instance and the database when the month's cost reaches the ceiling.
+- **Why:** a true hard cap, but it takes the marketplace down, and nothing has run in AWS yet to show it is needed.
+- **Revisit when:** the app is launched and usage costs approach the ceiling.

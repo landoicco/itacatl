@@ -2,7 +2,7 @@
 
 The Spring Boot backend on one spot Graviton instance, kept running by an Auto Scaling group, and the ECR repository its image comes from ([architecture](../../../docs/infra-plan.md#architecture)).
 
-- **Spot only, one instance.** A mixed instances policy offers several 2 GB Graviton types in both public subnets, chosen by price and capacity. Capacity rebalancing launches a replacement when AWS recommends it, before the two-minute notice. There is no on-demand fallback ([cost rules](../../../docs/infra-plan.md#cost-rules)).
+- **Spot only, one instance.** A mixed instances policy offers several 2 GB Graviton types in both public subnets, chosen by price and capacity. Capacity rebalancing launches a replacement when AWS recommends it, before the two-minute notice. There is no on-demand fallback ([cost rules](../../../docs/infra-plan.md#cost-rules)). A maximum spot price (`spot_max_price`) bounds compute in the cost ceiling: without one, AWS would cap spot at the on-demand price, and the largest type would push the bill past it.
 - **A stable origin for CloudFront.** Every instance gets a new public IP, so the module keeps an Elastic IP that each new instance takes for itself once the app answers its health check. The address costs the same as the public IPv4 an instance would have anyway.
 - **In service only when ready.** Without a load balancer, the group would count an instance in service as soon as EC2 says it is running, minutes before the app answers. A launch lifecycle hook holds each new instance pending until its user data reports that the app answers and the address is taken. Only then does capacity rebalancing terminate the old instance, so a replacement takes the traffic only when it can serve it. A failed step, or no report within 15 minutes, abandons the instance, and the group launches another.
 - **Reachable only from CloudFront.** The security group admits CloudFront's origin-facing prefix list on 8080, and nothing else: no SSH, since Session Manager opens a shell through the instance's role. It starts connections only to the database (5432, the module adds the database's ingress rule too) and to HTTPS, where AWS's APIs are; without a NAT gateway or VPC endpoints they are reached over the internet. The security group alone cannot tell this distribution from another account's, so the app also requires a secret header that only this one adds (below).
@@ -17,6 +17,7 @@ The Spring Boot backend on one spot Graviton instance, kept running by an Auto S
 - **Logs** go from Docker to CloudWatch, one stream per instance, kept 14 days.
 - **Known limitations:**
   - An image that never becomes healthy is abandoned again on every instance, about every ten minutes, until a deploy writes a working tag. Each attempt costs only minutes of spot.
+  - Above the maximum spot price in both zones, AWS reclaims the instance and launches none until the price drops. At December 2026 prices only `t4g.small` is below the cap; `c6g.medium` and `c7g.medium` launch only when their spot price falls under it ([D-008](../../../docs/decisions.md#d-008--2026-12-29--the-cost-ceiling-is-checked-offline-not-by-infracost)).
   - The watchdog cannot tell a hung app from one stopped by hand: a container stopped for more than five minutes, through Session Manager, gets the instance replaced.
 
 ```hcl
@@ -121,6 +122,7 @@ No modules.
 | instance\_types | Graviton instance types the spot instance may be, all with 2 GB or more. More types make it rarer for none to have spot capacity. | `list(string)` | ```[ "t4g.small", "c6g.medium", "c7g.medium" ]``` | no |
 | log\_retention\_days | Days CloudWatch keeps the backend's logs. | `number` | `14` | no |
 | root\_volume\_size | Size of the instance's root volume, in GB. | `number` | `8` | no |
+| spot\_max\_price | Most the spot instance may cost, in USD per hour. It bounds compute in the cost ceiling: above it, AWS reclaims the instance and launches none until the price drops. | `number` | `0.0125` | no |
 
 ## Outputs
 

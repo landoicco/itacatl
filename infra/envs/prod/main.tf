@@ -3,6 +3,13 @@
 
 locals {
   name = "${var.project}-prod"
+
+  # What drives the fixed part of the bill, set here rather than left to the modules' defaults so
+  # tests/cost.tftest.hcl can price it against the $30 ceiling (docs/infra-plan.md#cost-rules).
+  database_instance_class = "db.t4g.micro"
+  database_storage_gb     = 20
+  backend_root_volume_gb  = 8
+  backend_spot_max_price  = 0.0125
 }
 
 module "network" {
@@ -16,6 +23,8 @@ module "database" {
   vpc_id     = module.network.vpc_id
   subnet_ids = module.network.private_subnet_ids
 
+  instance_class      = local.database_instance_class
+  allocated_storage   = local.database_storage_gb
   deletion_protection = var.database_deletion_protection
 }
 
@@ -24,6 +33,9 @@ module "backend" {
   name       = local.name
   vpc_id     = module.network.vpc_id
   subnet_ids = module.network.public_subnet_ids
+
+  root_volume_size = local.backend_root_volume_gb
+  spot_max_price   = local.backend_spot_max_price
 
   database_security_group_id      = module.database.security_group_id
   database_address                = module.database.address

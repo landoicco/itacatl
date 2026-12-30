@@ -4,19 +4,18 @@ Where the work stands and what comes next. Product slices are detailed in the [r
 
 ## Now
 _Updated 2026-12-29_
-- **Branch:** `ci/backend-arm64-image`: build the backend image for arm64 in CI, step 1 of 3 towards release `v0.3.0` ([D-006](decisions.md#d-006--2026-12-29--the-next-release-is-v030-deploy-ready-infrastructure-on-the-current-product)).
-- **Done:** the `Docker images` job cross-builds the backend for arm64 with the runbook's commands, `binfmt` pinned by digest ([D-007](decisions.md#d-007--2026-12-29--ci-cross-builds-the-arm64-backend-image-as-the-runbook-does), [CI](ci.md)); docs-gardener review applied.
+- **Branch:** `infra/cost-guards`: check the $30 ceiling offline instead of with Infracost, step 2 of 3 towards release `v0.3.0` ([D-006](decisions.md#d-006--2026-12-29--the-next-release-is-v030-deploy-ready-infrastructure-on-the-current-product)).
+- **Done:** worst-month cost test, resource type allowlist in CI and a $0.0125/hour spot cap ([D-008](decisions.md#d-008--2026-12-29--the-cost-ceiling-is-checked-offline-not-by-infracost)); the estimate reworked with AWS prices of 2026-12-29; budget action deferred ([D-009](decisions.md#d-009--2026-12-29--a-budget-action-that-stops-prod-at-the-ceiling)); docs-gardener review applied; CI green.
 - **Infrastructure:** ready but off; nothing is created in AWS until the maintainer launches, under a hard $30/month ceiling ([cost rules](infra-plan.md#cost-rules)).
-- **In progress / uncommitted:** nothing; the PR is green with the pinned image and ready to merge.
-- **Next:** merge the PR; then Infracost and the `v0.3.0` release PR.
-- **Open questions:** the maintainer creates the free Infracost API key and adds it as a repository secret before the Infracost step.
+- **In progress / uncommitted:** nothing; the PR is ready to merge once this handoff is pushed.
+- **Next:** push and merge; then the `v0.3.0` release PR, walking the [deploy-ready](infra-plan.md#deploy-ready) checklist first.
+- **Open questions:** none.
 
 ## Next
-1. Infracost in CI, failing above the $30 ceiling; the maintainer adds the free API key as a repository secret.
-2. Release `v0.3.0`: version bump in `pom.xml` and `package.json`, tag and GitHub Release ([D-006](decisions.md#d-006--2026-12-29--the-next-release-is-v030-deploy-ready-infrastructure-on-the-current-product)).
-3. Slice 4, cash reservations.
-4. Slice 5, customer identity.
-5. Slice 6, bank transfers and notifications, with the `notifications` Terraform module.
+1. Release `v0.3.0`: version bump in `pom.xml` and `package.json`, tag and GitHub Release ([D-006](decisions.md#d-006--2026-12-29--the-next-release-is-v030-deploy-ready-infrastructure-on-the-current-product)).
+2. Slice 4, cash reservations.
+3. Slice 5, customer identity.
+4. Slice 6, bank transfers and notifications, with the `notifications` Terraform module.
 
 ## Loose ends
 - A 409 response for optimistic locking conflicts: slice 4, with the stock holds.
@@ -36,6 +35,7 @@ _Updated 2026-12-29_
 - TLS on the hop from CloudFront to the backend ([D-003](decisions.md#d-003--2026-11-27--tls-on-the-hop-from-cloudfront-to-the-backend)).
 
 ## Done
+- 2026-12-29 · #69: backend image cross-built for arm64 in CI, `binfmt` pinned by digest (D-007).
 - 2026-12-29 · #68: release `v0.3.0` defined (D-006), runbook closed with account prerequisites and first-apply checks.
 - 2026-12-20 · #67: state docs and ADRs moved to the handoff formats, whole-repo docs review.
 - 2026-11-27 · #64: secret origin header and sign-in rate limiting.

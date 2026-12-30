@@ -10,6 +10,8 @@ The infrastructure is **ready but off**: the code is complete and checked by CI 
 infra/
 ├── .tflint.hcl         # lint rules for every directory
 ├── .terraform-docs.yml # how each module's README tables are generated
+├── resource-types.txt  # every resource type the stacks may declare: fixed, usage or free
+├── check-resource-types.sh # CI fails on a type that file does not list
 ├── bootstrap/          # stack: the state bucket, applied once by hand
 │   ├── state.tf
 │   ├── backend.tf.example  # backend block, once the bucket exists
@@ -72,6 +74,7 @@ The `Terraform` job in CI runs these on every pull request, through the flake's 
 | Lint | `tflint --recursive` | Deprecated syntax, unused declarations, missing types and versions |
 | Module docs | `terraform-docs --output-check .` | A module README whose inputs and outputs tables no longer match the code (`terraform-docs .` regenerates them) |
 | Security scan | `trivy config --exit-code 1 .` | Misconfigurations, of every severity: a public resource, a missing encryption, an open port ([accepted findings](#accepted-trivy-findings)) |
+| Resource types | `./check-resource-types.sh` | A resource type that `resource-types.txt` does not price, or one it lists that no stack declares ([cost checks](infra-plan.md#estimated-monthly-cost-if-left-running)) |
 | Tests | `terraform -chdir=<dir> test` | The properties that must hold, below |
 
 `<dir>` is each stack and each module: `bootstrap`, `modules/network`, `modules/database`, `modules/backend`, `modules/frontend`, `modules/observability`, `envs/prod`. `init -backend=false` downloads the providers but never touches a backend, so it needs no bucket and no credentials. It writes `.terraform/`, which is git-ignored and only links to the shared plugin cache, and `.terraform.lock.hcl`, which is committed in every directory, modules included, so their tests run against the same provider version as CI.
@@ -105,11 +108,12 @@ run "plain_http_is_denied" {
 |---|---|
 | `bootstrap/tests/state.tftest.hcl` | A per-account bucket that is versioned, encrypted, never public and TLS only, keeping the newest old versions; invalid names and retention are rejected |
 | `modules/network/tests/network.tftest.hcl` | Public and private subnets in two zones, with only the public route table reaching the internet and nothing open by default; invalid zone counts and ranges are rejected |
-| `modules/database/tests/database.tftest.hcl` | A private, single-AZ, encrypted database with backups, deletion protection, a final snapshot, an RDS-managed password, IAM sign-in and TLS; one subnet or backups turned off is rejected |
-| `modules/backend/tests/backend.tftest.hcl` | One spot instance, reachable only from CloudFront and reaching only the database and HTTPS; least-privilege IAM; the origin secret as a SecureString; the user data, CloudWatch agent and watchdog wiring; scanned, immutable images; invalid subnets and instance types are rejected |
+| `modules/database/tests/database.tftest.hcl` | A private, single-AZ, encrypted database with backups, deletion protection, a final snapshot, an RDS-managed password, IAM sign-in and TLS; the class and storage it is given, gp3 with no autoscaling; one subnet or backups turned off is rejected |
+| `modules/backend/tests/backend.tftest.hcl` | One spot instance, capped at the maximum price and with the root volume it is given, reachable only from CloudFront and reaching only the database and HTTPS; least-privilege IAM; the origin secret as a SecureString; the user data, CloudWatch agent and watchdog wiring; scanned, immutable images; invalid subnets and instance types, and a spot price of zero, are rejected |
 | `modules/frontend/tests/frontend.tftest.hcl` | A private bucket read only by this distribution; HTTPS, SPA routing and the cheapest price class; `/api/*` uncached to the backend with the origin secret; certificate and DNS only when a domain is given; a domain outside `us-east-1` or a name too long for the bucket is rejected |
 | `modules/observability/tests/observability.tftest.hcl` | The alarms and the dashboard stay within CloudWatch's free tier, cover the backend, CloudFront and the database, and email when they fire and clear; an invalid email or a region other than `us-east-1` is rejected |
 | `envs/prod/tests/prod.tftest.hcl` | How prod wires the modules: names, subnets, CloudFront's `/api` origin and its secret, and the alarms watching this environment's resources |
+| `envs/prod/tests/cost.tftest.hcl` | Prod's worst month, priced from its locals and the AWS prices in the test, stays within the $30 ceiling ([estimate](infra-plan.md#estimated-monthly-cost-if-left-running)) |
 
 Each module tests its own properties; a stack's tests only check how it joins the modules, so a property is asserted once.
 
@@ -304,6 +308,7 @@ The ephemeral deploys destroy `envs/prod` only; the bootstrap stays, since its b
 
 - **A new stack:** a directory under `infra/` with `versions.tf` pinned like the bootstrap's, a `backend "s3"` block with its own `key`, a `backend.hcl.example`, a `tests/` directory, and a block of its own in the `Terraform` job of `ci.yml`.
 - **A new module:** a directory under `modules/` with `versions.tf` (lower bound only), a `README.md` with the `terraform-docs` markers, a `tests/` directory (loading the shared mock from `testing/aws` if it builds ARNs), and a block of its own in the `Terraform` job. Then wire it in `envs/prod` and add a test there for how it is joined.
+- **A new resource type:** a line in `resource-types.txt` saying whether it is fixed, usage or free. A fixed one also gets its price in `envs/prod/tests/cost.tftest.hcl` and a row in the [estimate](infra-plan.md#estimated-monthly-cost-if-left-running), in the same PR.
 - **A new property worth guarding** (a port that must stay closed, a resource that must stay private): an `assert` in that stack's tests, so a later change cannot quietly undo it.
 - **Upgrading the AWS provider:** raise the constraint in every `versions.tf` (`~>` in the stacks, `>=` in the modules), run `terraform -chdir=<dir> init -upgrade -backend=false` in each directory and commit the updated `.terraform.lock.hcl` files. The lock holds the provider's published checksums (`zh:`) for every platform, plus a hash of the unpacked package (`h1:`) for each platform that has run `init`; the first `init` on another platform, a Mac for instance, adds its own `h1:` line, which is committed like any other change to the lock.
 - **Upgrading Terraform:** the version and the four hashes in `nix/terraform.nix`, and `required_version` if the minor changes.
