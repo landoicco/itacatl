@@ -48,6 +48,12 @@ output "metrics_namespace" {
   value       = local.metrics_namespace
 }
 
+output "seed_user_password" {
+  description = "Password of every demo account the seed creates, or null when no seed file is given."
+  value       = one(random_password.seed_user[*].result)
+  sensitive   = true
+}
+
 output "origin_secret" {
   description = "Secret CloudFront sends in the X-Origin-Verify header, which the app requires on every request but its health checks."
   value       = random_password.origin_secret.result

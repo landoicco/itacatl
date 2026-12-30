@@ -258,6 +258,58 @@ run "the_origin_secret_is_kept_encrypted_where_the_app_reads_it" {
   }
 }
 
+run "no_sample_data_without_a_seed_file" {
+  command = plan
+
+  assert {
+    condition = (
+      length(aws_ssm_parameter.seed_enabled) == 0 &&
+      length(aws_ssm_parameter.seed_file) == 0 &&
+      length(aws_ssm_parameter.seed_user_password) == 0 &&
+      length(random_password.seed_user) == 0
+    )
+    error_message = "Without a seed file, the app must get no seed settings, so a real deployment starts empty."
+  }
+}
+
+# Applied, because the password is only generated then.
+run "a_seed_file_loads_sample_data_with_a_random_password" {
+  command = apply
+
+  variables {
+    seed_file = "classpath:seed/ice-cream-shops.en.json"
+  }
+
+  assert {
+    condition = (
+      aws_ssm_parameter.seed_enabled[0].name == "/itacatl-test/backend/app/itacatl.seed.enabled" &&
+      aws_ssm_parameter.seed_enabled[0].value == "true" &&
+      aws_ssm_parameter.seed_file[0].name == "/itacatl-test/backend/app/itacatl.seed.file" &&
+      aws_ssm_parameter.seed_file[0].value == var.seed_file
+    )
+    error_message = "A seed file must turn the seed on and name the file, under the app's parameter path."
+  }
+
+  assert {
+    condition = (
+      aws_ssm_parameter.seed_user_password[0].type == "SecureString" &&
+      aws_ssm_parameter.seed_user_password[0].name == "/itacatl-test/backend/app/itacatl.seed.user-password" &&
+      length(random_password.seed_user[0].result) >= 20
+    )
+    error_message = "The demo accounts' password must be random, long, and kept as a SecureString."
+  }
+}
+
+run "a_seed_file_outside_the_image_is_rejected" {
+  command = plan
+
+  variables {
+    seed_file = "file:/tmp/seed.json"
+  }
+
+  expect_failures = [var.seed_file]
+}
+
 # Applied against the mock, because the user data and the policy name resources that are unknown
 # in a plan.
 run "the_app_reads_only_its_own_settings" {

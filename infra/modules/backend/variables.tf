@@ -65,6 +65,18 @@ variable "log_retention_days" {
   default     = 14
 }
 
+variable "seed_file" {
+  description = "Seed file the app loads sample businesses and demo accounts from into an empty database, such as classpath:seed/ice-cream-shops.en.json. Null, the default, loads none: a real business's deployment starts empty."
+  type        = string
+  default     = null
+
+  # The seed files ship inside the image; anything else would fail the app's start.
+  validation {
+    condition     = var.seed_file == null || can(regex("^classpath:seed/[A-Za-z0-9.-]+\\.json$", var.seed_file))
+    error_message = "Give a seed file in the image, such as classpath:seed/ice-cream-shops.en.json, or null for none."
+  }
+}
+
 variable "database_security_group_id" {
   description = "Security group of the database, which this module adds the backend's ingress rule to."
   type        = string

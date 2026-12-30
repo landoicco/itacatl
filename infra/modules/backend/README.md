@@ -96,11 +96,15 @@ No modules.
 | [aws_security_group.this](https://registry.terraform.io/providers/hashicorp/aws/latest/docs/resources/security_group) | resource |
 | [aws_ssm_parameter.image_tag](https://registry.terraform.io/providers/hashicorp/aws/latest/docs/resources/ssm_parameter) | resource |
 | [aws_ssm_parameter.origin_secret](https://registry.terraform.io/providers/hashicorp/aws/latest/docs/resources/ssm_parameter) | resource |
+| [aws_ssm_parameter.seed_enabled](https://registry.terraform.io/providers/hashicorp/aws/latest/docs/resources/ssm_parameter) | resource |
+| [aws_ssm_parameter.seed_file](https://registry.terraform.io/providers/hashicorp/aws/latest/docs/resources/ssm_parameter) | resource |
+| [aws_ssm_parameter.seed_user_password](https://registry.terraform.io/providers/hashicorp/aws/latest/docs/resources/ssm_parameter) | resource |
 | [aws_vpc_security_group_egress_rule.https](https://registry.terraform.io/providers/hashicorp/aws/latest/docs/resources/vpc_security_group_egress_rule) | resource |
 | [aws_vpc_security_group_egress_rule.to_database](https://registry.terraform.io/providers/hashicorp/aws/latest/docs/resources/vpc_security_group_egress_rule) | resource |
 | [aws_vpc_security_group_ingress_rule.database_from_backend](https://registry.terraform.io/providers/hashicorp/aws/latest/docs/resources/vpc_security_group_ingress_rule) | resource |
 | [aws_vpc_security_group_ingress_rule.from_cloudfront](https://registry.terraform.io/providers/hashicorp/aws/latest/docs/resources/vpc_security_group_ingress_rule) | resource |
 | [random_password.origin_secret](https://registry.terraform.io/providers/hashicorp/random/latest/docs/resources/password) | resource |
+| [random_password.seed_user](https://registry.terraform.io/providers/hashicorp/random/latest/docs/resources/password) | resource |
 | [aws_caller_identity.current](https://registry.terraform.io/providers/hashicorp/aws/latest/docs/data-sources/caller_identity) | data source |
 | [aws_ec2_managed_prefix_list.cloudfront](https://registry.terraform.io/providers/hashicorp/aws/latest/docs/data-sources/ec2_managed_prefix_list) | data source |
 | [aws_partition.current](https://registry.terraform.io/providers/hashicorp/aws/latest/docs/data-sources/partition) | data source |
@@ -122,6 +126,7 @@ No modules.
 | instance\_types | Graviton instance types the spot instance may be, all with 2 GB or more. More types make it rarer for none to have spot capacity. | `list(string)` | ```[ "t4g.small", "c6g.medium", "c7g.medium" ]``` | no |
 | log\_retention\_days | Days CloudWatch keeps the backend's logs. | `number` | `14` | no |
 | root\_volume\_size | Size of the instance's root volume, in GB. | `number` | `8` | no |
+| seed\_file | Seed file the app loads sample businesses and demo accounts from into an empty database, such as classpath:seed/ice-cream-shops.en.json. Null, the default, loads none: a real business's deployment starts empty. | `string` | `null` | no |
 | spot\_max\_price | Most the spot instance may cost, in USD per hour. It bounds compute in the cost ceiling: above it, AWS reclaims the instance and launches none until the price drops. | `number` | `0.0125` | no |
 
 ## Outputs
@@ -138,5 +143,6 @@ No modules.
 | public\_ip | The backend's Elastic IP. |
 | repository\_url | URL of the ECR repository that deploys push the backend image to. |
 | security\_group\_id | Security group of the backend instance. |
+| seed\_user\_password | Password of every demo account the seed creates, or null when no seed file is given. |
 | subnet\_ids | Subnets the Auto Scaling group launches the instance in. |
 <!-- END_TF_DOCS -->
