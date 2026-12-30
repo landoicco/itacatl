@@ -34,3 +34,9 @@ Big technical decisions live as ADRs in [docs/adr/](adr/README.md).
 - **Decision:** a second offer mode, chosen per vertical next to dynamic menus: stock on the item, customers order ahead and pay at pickup; large catalogs need search, categories, pagination and bulk import.
 - **Why:** the core flow for dynamic menus comes first; slice 4 must not tie orders to dated menus so tightly that this needs a rewrite.
 - **Revisit when:** dynamic menus and reservations are done, or a store vertical is chosen.
+
+### D-006 · 2026-12-29 · The next release is v0.3.0: deploy-ready infrastructure on the current product
+- **Status:** Accepted
+- **Context:** the app has slices 1a to 3b (browsing menus and the owner panel, isolated per business), and the infrastructure is close to [deploy-ready](infra-plan.md#deploy-ready). Nothing defined what the next release needs.
+- **Decision:** `v0.3.0` is released when the infrastructure meets the deploy-ready definition, on top of the product as it is: Infracost in CI, the backend image built for arm64 in CI, and a runbook that goes end to end. No product slice is required; reservations, customer identity by WhatsApp and bank transfers (slices 4 to 6) come in later versions. `1.0.0` stays tied to the first production deploy.
+- **Why:** a release that can be deployed by following the runbook is worth having before the product grows, and the slices that add external services and recurring costs (WhatsApp, notifications) are easier to add on a released base. Staying on `0.y.z` until the deploy lets slice 4 still squash its migrations into the baseline ([ADR 0003](adr/0003-squash-migrations-before-first-deploy.md)).
