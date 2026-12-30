@@ -5,10 +5,10 @@ Where the work stands and what comes next. Product slices are detailed in the [r
 ## Now
 _Updated 2026-12-29_
 - **Branch:** `ci/backend-arm64-image`: build the backend image for arm64 in CI, step 1 of 3 towards release `v0.3.0` ([D-006](decisions.md#d-006--2026-12-29--the-next-release-is-v030-deploy-ready-infrastructure-on-the-current-product)).
-- **Done:** the `Docker images` job cross-builds the backend for arm64 with the runbook's commands, `binfmt` pinned by digest ([D-007](decisions.md#d-007--2026-12-29--ci-cross-builds-the-arm64-backend-image-as-the-runbook-does), [CI](ci.md)); CI passes; docs-gardener review applied.
+- **Done:** the `Docker images` job cross-builds the backend for arm64 with the runbook's commands, `binfmt` pinned by digest ([D-007](decisions.md#d-007--2026-12-29--ci-cross-builds-the-arm64-backend-image-as-the-runbook-does), [CI](ci.md)); docs-gardener review applied.
 - **Infrastructure:** ready but off; nothing is created in AWS until the maintainer launches, under a hard $30/month ceiling ([cost rules](infra-plan.md#cost-rules)).
-- **In progress / uncommitted:** the review fixes and the digest pin, until committed; CI must pass again with the pinned image.
-- **Next:** commit, push, confirm `Docker images` passes and merge; then Infracost and the `v0.3.0` release PR.
+- **In progress / uncommitted:** nothing; the PR is green with the pinned image and ready to merge.
+- **Next:** merge the PR; then Infracost and the `v0.3.0` release PR.
 - **Open questions:** the maintainer creates the free Infracost API key and adds it as a repository secret before the Infracost step.
 
 ## Next
