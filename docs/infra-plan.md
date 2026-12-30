@@ -83,7 +83,7 @@ Each box names the module that creates it. The private subnets share a route tab
 | No interface VPC endpoints | ~$7/month each |
 | Spot only for compute | About a third of the on-demand price. No on-demand fallback; several instance types and zones keep interruptions short |
 | Short log retention | 14 days |
-| AWS Budgets with alerts | Catches anything left running after an ephemeral apply. Configured on the account, outside this repository |
+| AWS Budgets with alerts | Catches anything left running after an ephemeral apply. Configured on the account, outside this repository, as one of the runbook's [account prerequisites](terraform.md#account-prerequisites) |
 
 ### Estimated monthly cost if left running
 
@@ -123,7 +123,7 @@ The infrastructure is finished when it is **deploy-ready**: on the day the maint
 
 ### Deploy-ready
 
-1. **Complete:** every module except `notifications` is in `envs/prod`. Only a written list of account prerequisites is created by hand: the hosted zone, AWS Budgets and the maintainer's sign-in.
+1. **Complete:** every module except `notifications` is in `envs/prod`. Only the account prerequisites, listed in the [runbook](terraform.md#account-prerequisites), are set up by hand: the hosted zone, AWS Budgets and the maintainer's sign-in.
 2. **Checked without AWS:** everything above, plus an Infracost estimate within the $30 ceiling in CI.
 3. **The application is ready for AWS:** the `aws` profile is complete (database access through IAM, secrets from Secrets Manager, ECS JSON logs), and the backend image builds for arm64, the architecture of the Graviton instances.
 4. **The runbook goes end to end:** from an empty account to a running app with a smoke test, and back to nothing with a destroy, with exact commands. It covers destroying a database under deletion protection and what happens to its final snapshot, and gathers the first-apply checks of every module.
@@ -165,7 +165,7 @@ One PR per module, in this order; each joins `envs/prod` in the same PR, so the 
 - [x] `frontend` module, with the domain as an optional deployment setting
 - [x] `observability` module, with the CloudWatch agent and a watchdog in the `backend` module
 - [x] The application's `aws` profile: database access through IAM, the master secret from Secrets Manager ([guide](aws-profile.md)). The app reads nothing from SSM yet: the image tag there is read by the instance's user data, and SecureString parameters join when the app needs a secret other than the database's
-- [x] The runbook's last step: the [account prerequisites](terraform.md#account-prerequisites) and the [first-apply checks](terraform.md#first-apply-checks) of every module in one place
+- [x] The runbook's remaining parts: the [account prerequisites](terraform.md#account-prerequisites) and the [first-apply checks](terraform.md#first-apply-checks) of every module in one place
 - [ ] `notifications` module, postponed until slices 5 and 6 need it
 
 **Done when:** each module PR meets the [definition of done](#each-module-pr).

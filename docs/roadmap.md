@@ -5,11 +5,11 @@ Where the work stands and what comes next. Product slices are detailed in the [r
 ## Now
 _Updated 2026-12-29_
 - **Branch:** `docs/release-v0.3.0-definition`: define release `v0.3.0` as deploy-ready infrastructure on the current product ([D-006](decisions.md#d-006--2026-12-29--the-next-release-is-v030-deploy-ready-infrastructure-on-the-current-product)), and close the runbook.
-- **Done:** on this branch, D-006 recorded and linked from the README, the infra plan and the product spec; the runbook gained its [account prerequisites](terraform.md#account-prerequisites) and an index of every module's [first-apply checks](terraform.md#first-apply-checks). Before it: #67 (handoff formats), [v0.2.0](https://github.com/landoicco/itacatl/releases) (tenant isolation), infra Phases 1 and 2 except `notifications`, and #64 (origin header, sign-in rate limiting).
+- **Done:** on this branch, D-006 recorded and linked from the README, the infra plan and the product spec; the runbook gained its [account prerequisites](terraform.md#account-prerequisites) and an index of every module's [first-apply checks](terraform.md#first-apply-checks).
 - **Infrastructure:** ready but off; nothing is created in AWS until the maintainer launches, under a hard $30/month ceiling ([cost rules](infra-plan.md#cost-rules)).
 - **In progress / uncommitted:** this branch's changes, not committed yet.
 - **Next:** the arm64 image build in CI, then Infracost, then the `v0.3.0` release PR.
-- **Open questions:** none.
+- **Open questions:** the maintainer creates the free Infracost API key and adds it as a repository secret before the Infracost step.
 
 ## Next
 1. Build the backend image for arm64 in CI ([infra plan](infra-plan.md#phase-3-ci)).

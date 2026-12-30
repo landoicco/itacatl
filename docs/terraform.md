@@ -147,7 +147,7 @@ Accepting a new one takes a reason that names what it would cost or why it does 
 | [`backend`](../infra/modules/backend/README.md) | ECR; one spot Graviton instance in an Auto Scaling group, in the public subnets, in service only once the app answers; an Elastic IP as CloudFront's origin; a security group open only to CloudFront, and the database's rule for it; an IAM role with one resource per permission; the image tag and the origin secret in SSM; logs in CloudWatch, memory and disk through the CloudWatch agent; a watchdog that has a hung app's instance replaced |
 | [`observability`](../infra/modules/observability/README.md) | Seven CloudWatch alarms (the backend's group, memory and disk; CloudFront's 5xx rate; the database's CPU, billed surplus CPU and storage), emailed through SNS when they fire and when they clear; one dashboard; all within CloudWatch's free tier |
 
-Each module's README ends with what to confirm on the first apply: what a mocked provider cannot check against AWS.
+Each module's README lists what to confirm on the first apply: what a mocked provider cannot check against AWS. The runbook's [first-apply checks](#first-apply-checks) index them.
 
 ## First deploy
 
@@ -155,13 +155,15 @@ Nothing in AWS is created until this runbook is followed. It runs from the maint
 
 ### Account prerequisites
 
-Terraform creates everything except these, which are set up by hand on the account, once, before step 1. They are not in the repository because they belong to the account, not to the marketplace, and outlive a destroy:
+The stacks create everything except these, which are set up by hand on the account, once, before step 1. They are not in the repository because they belong to the account, not to the marketplace, and outlive a destroy:
 
-- **The maintainer's sign-in.** The root user gets MFA and is not used day to day. The maintainer signs in through IAM Identity Center (free) with a user that can apply the stacks; CLI sessions come from `aws sso login`, so no long-lived access key exists.
-- **AWS Budgets.** A monthly cost budget of $30, the [cost ceiling](infra-plan.md#cost-rules), with email alerts on the actual cost at 80% and on the forecast at 100%. It catches anything left running after a destroy. The first two budgets of an account are free.
+- **The maintainer's sign-in.** The root user gets MFA and is not used day to day. The maintainer signs in through IAM Identity Center (free) with a user that can apply the stacks, so no long-lived access key exists.
+- **AWS Budgets.** A monthly cost budget of $30, the [cost ceiling](infra-plan.md#cost-rules), with email alerts on the actual cost at 80% and on the forecast at 100%. It catches anything left running after a destroy.
 - **The hosted zone**, only if the deployment has its own domain: the domain's public zone in Route 53, with the registrar pointing to its name servers. It bills $0.50 a month and is not destroyed with the stack. Without a domain, skip it.
 
-1. **Credentials.** Add `awscli2` to the flake and sign in, preferably with IAM Identity Center (`aws configure sso`, then `aws sso login`).
+### Steps
+
+1. **Credentials.** Add `awscli2` to the flake and sign in with the Identity Center user from the [prerequisites](#account-prerequisites) (`aws configure sso`, then `aws sso login`).
 2. **Create the state bucket**, with a local state for now:
    ```shell
    cd infra/bootstrap
@@ -212,7 +214,7 @@ Terraform creates everything except these, which are set up by hand on the accou
      --query 'MetricAlarms[].[AlarmName,StateValue]' --output table
    ```
    All of them should be `OK`, or `INSUFFICIENT_DATA` for a metric with no data yet. Then open the `$(terraform output -raw dashboard_name)` dashboard in the CloudWatch console: each graph should have a line.
-10. **Go through the [first-apply checks](#first-apply-checks).**
+10. **Confirm any first-apply check not done yet**, from the [list below](#first-apply-checks).
 
 ### First-apply checks
 
@@ -222,7 +224,7 @@ A mocked provider cannot check everything against AWS, so each module's README l
 |---|---|
 | 5, apply prod | [`database`](../infra/modules/database/README.md#first-apply): engine version, instance class in both zones, the secret and forced TLS. [`observability`](../infra/modules/observability/README.md#first-apply): the email subscription and the alarms' starting states |
 | 6, backend deploy | [`backend`](../infra/modules/backend/README.md#first-apply): spot capacity, the launch hook, the image pull, the IAM sign-in to the database, the CloudWatch agent's metrics and the watchdog |
-| 7, frontend deploy | [`frontend`](../infra/modules/frontend/README.md#first-apply): managed policies, routing, cookies, the origin header and rate limiting through CloudFront |
+| 7 and 8, frontend deploy and smoke test | [`frontend`](../infra/modules/frontend/README.md#first-apply): managed policies, routing, cookies, the origin header and rate limiting through CloudFront |
 | 9, alarms | [`observability`](../infra/modules/observability/README.md#first-apply): the memory and disk alarms leave `INSUFFICIENT_DATA`, the dashboard, a test alarm |
 
 `network` and `bootstrap` list none. A check that fails is fixed in the module and applied again; the [definition of done](infra-plan.md#definition-of-done) accepts these fixes after launch.
