@@ -4,19 +4,17 @@ Where the work stands and what comes next. Product slices are detailed in the [r
 
 ## Now
 _Updated 2026-12-30_
-- **Branch:** `infra/prod-seed` (PR #71): optional sample data for demo deploys, so the runbook's smoke test can sign in; the one gap found walking the [deploy-ready](infra-plan.md#deploy-ready) checklist before release `v0.3.0`.
-- **Checklist:** items 1, 2, 3 and 5 already met; item 4, the end-to-end runbook, is met with this PR.
-- **Done:** `seed_file` in prod's `terraform.tfvars`, off by default, writes the seed's settings to Parameter Store with a random demo password, the `demo_password` output ([D-010](decisions.md#d-010--2026-12-30--demo-deploys-load-sample-data-through-parameter-store)); runbook steps 5 and 8; docs-gardener and code review fixes applied. No cost, no Java change.
-- **Infrastructure:** ready but off; nothing is created in AWS until the maintainer launches, under a hard $30/month ceiling ([cost rules](infra-plan.md#cost-rules)).
-- **In progress / uncommitted:** nothing; the PR is ready to merge once this handoff is pushed and CI is green.
-- **Next:** merge #71; then the `v0.3.0` release PR (Next, item 1).
+- **Branch:** `release/0.3.0` (PR #73): release `v0.3.0`, the infrastructure [deploy-ready](infra-plan.md#deploy-ready) on the current product ([D-006](decisions.md#d-006--2026-12-29--the-next-release-is-v030-deploy-ready-infrastructure-on-the-current-product)).
+- **Done:** every deploy-ready item met (the runbook's last gap closed by #71); version `0.3.0` in both apps; Phase 3 of the infra plan marked met; open Dependabot PRs merged first (Spring Boot 4.2, Spotless 3.12 with its reformat); a whole-repo docs review so every doc tells the same state: deploy-ready but never applied, slices 1a to 3b built, `notifications` not built.
+- **Infrastructure:** ready but off; nothing is created in AWS until the maintainer launches, under a hard $30/month ceiling ([cost rules](infra-plan.md#cost-rules)). The first real apply is Phase 4.
+- **In progress / uncommitted:** nothing in git. The GitHub Release notes are drafted in the git-ignored `release-desc-body.md`, with links pinned to the tag.
+- **Next:** merge #73; tag `v0.3.0` on `main` and publish the GitHub Release ([Releases](../README.md#releases)); then slice 4.
 - **Open questions:** none.
 
 ## Next
-1. Release `v0.3.0`: version bump in `pom.xml` and `package.json`, tag and GitHub Release ([D-006](decisions.md#d-006--2026-12-29--the-next-release-is-v030-deploy-ready-infrastructure-on-the-current-product)).
-2. Slice 4, cash reservations.
-3. Slice 5, customer identity.
-4. Slice 6, bank transfers and notifications, with the `notifications` Terraform module.
+1. Slice 4, cash reservations.
+2. Slice 5, customer identity.
+3. Slice 6, bank transfers and notifications, with the `notifications` Terraform module.
 
 ## Loose ends
 - A 409 response for optimistic locking conflicts: slice 4, with the stock holds.
@@ -37,6 +35,8 @@ _Updated 2026-12-30_
 - TLS on the hop from CloudFront to the backend ([D-003](decisions.md#d-003--2026-11-27--tls-on-the-hop-from-cloudfront-to-the-backend)).
 
 ## Done
+- 2026-12-30 · v0.3.0 (#73): infrastructure deploy-ready, not applied yet; docs aligned on the release's state.
+- 2026-12-30 · #71: optional sample data for demo deploys through Parameter Store (D-010), so the runbook's smoke test can sign in.
 - 2026-12-29 · #70: cost ceiling checked offline: worst-month test, resource type allowlist, spot price cap (D-008); budget action deferred (D-009).
 - 2026-12-29 · #69: backend image cross-built for arm64 in CI, `binfmt` pinned by digest (D-007).
 - 2026-12-29 · #68: release `v0.3.0` defined (D-006), runbook closed with account prerequisites and first-apply checks.
