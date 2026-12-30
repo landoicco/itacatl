@@ -5,10 +5,10 @@ Where the work stands and what comes next. Product slices are detailed in the [r
 ## Now
 _Updated 2026-12-29_
 - **Branch:** `docs/release-v0.3.0-definition`: define release `v0.3.0` as deploy-ready infrastructure on the current product ([D-006](decisions.md#d-006--2026-12-29--the-next-release-is-v030-deploy-ready-infrastructure-on-the-current-product)), and close the runbook.
-- **Done:** on this branch, D-006 recorded and linked from the README, the infra plan and the product spec; the runbook gained its [account prerequisites](terraform.md#account-prerequisites) and an index of every module's [first-apply checks](terraform.md#first-apply-checks).
+- **Done:** on this branch, D-006 recorded and linked from the README, the infra plan and the product spec; the runbook gained its [account prerequisites](terraform.md#account-prerequisites) and an index of every module's [first-apply checks](terraform.md#first-apply-checks); docs-gardener review applied.
 - **Infrastructure:** ready but off; nothing is created in AWS until the maintainer launches, under a hard $30/month ceiling ([cost rules](infra-plan.md#cost-rules)).
-- **In progress / uncommitted:** this branch's changes, not committed yet.
-- **Next:** the arm64 image build in CI, then Infracost, then the `v0.3.0` release PR.
+- **In progress / uncommitted:** nothing; the branch is ready for review, not pushed yet and with no PR.
+- **Next:** push, open the PR and merge it; then the arm64 image build in CI, Infracost, and the `v0.3.0` release PR.
 - **Open questions:** the maintainer creates the free Infracost API key and adds it as a repository secret before the Infracost step.
 
 ## Next
@@ -37,6 +37,7 @@ _Updated 2026-12-29_
 - TLS on the hop from CloudFront to the backend ([D-003](decisions.md#d-003--2026-11-27--tls-on-the-hop-from-cloudfront-to-the-backend)).
 
 ## Done
+- 2026-12-20 · #67: state docs and ADRs moved to the handoff formats, whole-repo docs review.
 - 2026-11-27 · #64: secret origin header and sign-in rate limiting.
 - 2026-11-27 · #63: `observability` module: CloudWatch alarms and a dashboard.
 - 2026-11-27 · #62: `frontend` module: S3 and CloudFront, optional domain.
