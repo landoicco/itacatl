@@ -3,12 +3,13 @@
 Where the work stands and what comes next. Product slices are detailed in the [rework roadmap](product-spec.md#rework-roadmap), infrastructure phases in the [infra plan](infra-plan.md#work-phases), and the reasons behind choices in [decisions](decisions.md) and the [ADRs](adr/README.md).
 
 ## Now
-_Updated 2026-12-29_
-- **Branch:** `infra/cost-guards`: check the $30 ceiling offline instead of with Infracost, step 2 of 3 towards release `v0.3.0` ([D-006](decisions.md#d-006--2026-12-29--the-next-release-is-v030-deploy-ready-infrastructure-on-the-current-product)).
-- **Done:** worst-month cost test, resource type allowlist in CI and a $0.0125/hour spot cap ([D-008](decisions.md#d-008--2026-12-29--the-cost-ceiling-is-checked-offline-not-by-infracost)); the estimate reworked with AWS prices of 2026-12-29; budget action deferred ([D-009](decisions.md#d-009--2026-12-29--a-budget-action-that-stops-prod-at-the-ceiling)); docs-gardener review applied; CI green.
+_Updated 2026-12-30_
+- **Branch:** `infra/prod-seed` (PR #71): optional sample data for demo deploys, so the runbook's smoke test can sign in; the one gap found walking the [deploy-ready](infra-plan.md#deploy-ready) checklist before release `v0.3.0`.
+- **Checklist:** items 1, 2, 3 and 5 already met; item 4, the end-to-end runbook, is met with this PR.
+- **Done:** `seed_file` in prod's `terraform.tfvars`, off by default, writes the seed's settings to Parameter Store with a random demo password, the `demo_password` output ([D-010](decisions.md#d-010--2026-12-30--demo-deploys-load-sample-data-through-parameter-store)); runbook steps 5 and 8; docs-gardener and code review fixes applied. No cost, no Java change.
 - **Infrastructure:** ready but off; nothing is created in AWS until the maintainer launches, under a hard $30/month ceiling ([cost rules](infra-plan.md#cost-rules)).
-- **In progress / uncommitted:** nothing; the PR is ready to merge once this handoff is pushed.
-- **Next:** push and merge; then the `v0.3.0` release PR, walking the [deploy-ready](infra-plan.md#deploy-ready) checklist first.
+- **In progress / uncommitted:** nothing; the PR is ready to merge once this handoff is pushed and CI is green.
+- **Next:** merge #71; then the `v0.3.0` release PR (Next, item 1).
 - **Open questions:** none.
 
 ## Next
@@ -36,6 +37,7 @@ _Updated 2026-12-29_
 - TLS on the hop from CloudFront to the backend ([D-003](decisions.md#d-003--2026-11-27--tls-on-the-hop-from-cloudfront-to-the-backend)).
 
 ## Done
+- 2026-12-29 · #70: cost ceiling checked offline: worst-month test, resource type allowlist, spot price cap (D-008); budget action deferred (D-009).
 - 2026-12-29 · #69: backend image cross-built for arm64 in CI, `binfmt` pinned by digest (D-007).
 - 2026-12-29 · #68: release `v0.3.0` defined (D-006), runbook closed with account prerequisites and first-apply checks.
 - 2026-12-20 · #67: state docs and ADRs moved to the handoff formats, whole-repo docs review.
