@@ -310,14 +310,13 @@ public class MenuManagementDatabaseService implements MenuManagementService {
         menu.getEndsAt(),
         menu.getStatus(),
         items.stream()
-            .map(
-                menuItem ->
-                    new ManagedMenuItem(
-                        menuItem.getItem().getId(),
-                        menuItem.getItem().getName(),
-                        menuItem.getPrice(),
-                        menuItem.getQuantity(),
-                        menuItem.getItem().isArchived()))
+            .map(menuItem ->
+                new ManagedMenuItem(
+                    menuItem.getItem().getId(),
+                    menuItem.getItem().getName(),
+                    menuItem.getPrice(),
+                    menuItem.getQuantity(),
+                    menuItem.getItem().isArchived()))
             .toList());
   }
 }
