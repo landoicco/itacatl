@@ -174,7 +174,7 @@ One PR per module, in this order; each joins `envs/prod` in the same PR, so the 
 - [x] `fmt`, `tflint`, `validate` and `terraform test` on PRs, with no AWS credentials, through the flake's `infra` shell (brought forward to Phase 1)
 - [x] `trivy` on PRs (brought forward to the `backend` module)
 - [ ] Add `infracost` to `flake.nix` (free API key, kept out of the repository) and run it on PRs
-- [ ] Build the backend image for arm64 too
+- [x] Build the backend image for arm64 too, in the `Docker images` job
 
 **Done when:** the infrastructure is [deploy-ready](#deploy-ready), which closes release `v0.3.0` ([D-006](decisions.md#d-006--2026-12-29--the-next-release-is-v030-deploy-ready-infrastructure-on-the-current-product)).
 
