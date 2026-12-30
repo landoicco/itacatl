@@ -199,6 +199,8 @@ The stacks create everything except these, which are set up by hand on the accou
    ```
    `terraform.tfvars` takes the address the alarms are emailed to, which is required, and, optionally, the business's own domain, whose hosted zone must already exist in Route 53. Without a domain, the marketplace is served on CloudFront's own `*.cloudfront.net` domain.
 
+   For a demo deploy, also set `seed_file`: the backend's first start then loads sample shops and the demo accounts into the empty database, with a random password ([D-010](decisions.md#d-010--2026-12-30--demo-deploys-load-sample-data-through-parameter-store)). Leave it out for a real business. Removing it later stops the seed, but keeps what it loaded.
+
    The database takes about ten minutes, the CloudFront distribution several. The backend's instance boots too, but its image tag is still `none`, so it goes into service without the app until the first deploy; that is expected.
 
    **Confirm the alarms' email:** AWS sends the address a link, and no alarm arrives until it is followed. An unconfirmed subscription expires after three days; a new `terraform apply` creates it again.
@@ -211,7 +213,7 @@ The stacks create everything except these, which are set up by hand on the accou
    curl -fsS "$url/" | grep -q '<div id="root">' && echo "app ok"
    curl -fsS "$url/api/businesses" && echo "api ok"
    ```
-   Then open `$url` in a browser, open a shop, and sign in to the owner panel: the session and CSRF cookies only work if CloudFront forwards them.
+   With a seed file, the API lists the sample shops; without one, an empty list. Then open `$url` in a browser, open a shop, and sign in to the owner panel as `ana@example.com` with `terraform output -raw demo_password`: the session and CSRF cookies only work if CloudFront forwards them. Without a seed there is no shop or account yet, so this check waits until the business has one.
 9. **Check the alarms**, still in `infra/envs/prod`:
    ```shell
    aws cloudwatch describe-alarms --alarm-name-prefix itacatl-prod- \
