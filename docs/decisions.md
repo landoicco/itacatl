@@ -40,3 +40,10 @@ Big technical decisions live as ADRs in [docs/adr/](adr/README.md).
 - **Context:** the app has slices 1a to 3b (browsing menus and the owner panel, isolated per business), and the infrastructure is close to [deploy-ready](infra-plan.md#deploy-ready). Nothing defined what the next release needs.
 - **Decision:** `v0.3.0` is released when the infrastructure meets the deploy-ready definition, on top of the product as it is: Infracost in CI, the backend image built for arm64 in CI, and a runbook that goes end to end. No product slice is required; reservations, customer identity by WhatsApp and bank transfers (slices 4 to 6) come in later versions. `1.0.0` stays tied to the first production deploy.
 - **Why:** a release that can be deployed by following the runbook is worth having before the product grows, and the slices that add external services and recurring costs (WhatsApp, notifications) are easier to add on a released base. Staying on `0.y.z` until the deploy lets slice 4 still squash its migrations into the baseline ([ADR 0003](adr/0003-squash-migrations-before-first-deploy.md)).
+
+### D-007 · 2026-12-29 · CI cross-builds the arm64 backend image as the runbook does
+- **Status:** Accepted
+- **Context:** the backend runs on Graviton (arm64), and CI only built the image for x86.
+- **Decision:** the `Docker images` job registers QEMU with `tonistiigi/binfmt` and runs the runbook's `docker buildx build --platform linux/arm64`, on the same x86 runner.
+- **Why:** it checks the deploy path itself, the cross-build from an x86 machine, and only the final stage runs under emulation, so the build stays fast. The `binfmt` image runs privileged, so it is pinned by digest like the actions are by SHA; Dependabot does not update an image named in a `run:` step, so a new digest is taken by hand (`docker buildx imagetools inspect tonistiigi/binfmt`) when emulation needs a newer QEMU.
+- **Rejected:** GitHub's native arm64 runner, faster but it skips the cross-build the maintainer runs; `docker/setup-qemu-action` and `setup-buildx-action`, two more dependencies that pull the same `binfmt` image.

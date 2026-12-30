@@ -245,7 +245,7 @@ aws autoscaling start-instance-refresh \
   --auto-scaling-group-name "$(terraform output -raw backend_autoscaling_group_name)"
 ```
 
-- **The image is arm64**, the Graviton instances' architecture. The Dockerfile compiles on the machine's own platform, so on an x86 machine only the final stage runs under emulation; Docker needs QEMU registered for arm64 (`docker run --privileged --rm tonistiigi/binfmt --install arm64`, or `boot.binfmt.emulatedSystems` on NixOS).
+- **The image is arm64**, the Graviton instances' architecture. The Dockerfile compiles on the machine's own platform, so on an x86 machine only the final stage runs under emulation; Docker needs QEMU registered for arm64 (`docker run --privileged --rm tonistiigi/binfmt --install arm64`, or `boot.binfmt.emulatedSystems` on NixOS). The `Docker images` job in [CI](ci.md) runs this same build.
 - **One manifest per image.** `--provenance=false` skips the build attestation, which buildx would push as an extra untagged manifest; ECR's retention counts tagged images apart from untagged ones anyway.
 - **Tags are immutable**: pushing the same commit twice fails, so a rebuild of the same code needs a new commit.
 - **A few minutes without the backend.** The refresh terminates the instance and launches another, which pulls the image, migrates and takes the Elastic IP once `/actuator/health` answers; only then does it report ready to the group's launch hook and go into service. An image that never becomes healthy is abandoned and retried on a new instance about every ten minutes, until a working tag is deployed. `aws autoscaling describe-instance-refreshes --auto-scaling-group-name <name>` shows its progress; the app's logs are in the `/itacatl-prod/backend` log group.

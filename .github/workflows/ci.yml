@@ -129,3 +129,10 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - run: docker build backend
       - run: docker build frontend
+      # The backend runs on arm64 (Graviton): cross-build it as the runbook's deploy does, so a
+      # Dockerfile change that breaks arm64 fails here and not on deploy day (see D-007)
+      - name: Register arm64 emulation
+        # Pinned by digest because it runs privileged; Dependabot does not see it (see D-007)
+        run: docker run --privileged --rm tonistiigi/binfmt@sha256:400a4873b838d1b89194d982c45e5fb3cda4593fbfd7e08a02e76b03b21166f0 --install arm64
+      - name: Backend for arm64
+        run: docker buildx build --platform linux/arm64 --provenance=false backend
