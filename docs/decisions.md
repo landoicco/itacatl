@@ -45,5 +45,5 @@ Big technical decisions live as ADRs in [docs/adr/](adr/README.md).
 - **Status:** Accepted
 - **Context:** the backend runs on Graviton (arm64), and CI only built the image for x86.
 - **Decision:** the `Docker images` job registers QEMU with `tonistiigi/binfmt` and runs the runbook's `docker buildx build --platform linux/arm64`, on the same x86 runner.
-- **Why:** it checks the deploy path itself, a cross-build from an x86 machine, and the Dockerfile emulates only its final stage.
-- **Rejected:** GitHub's native arm64 runner, faster but it skips the cross-build the maintainer runs; `docker/setup-qemu-action` and `setup-buildx-action`, two more actions to pin for the same `binfmt` image.
+- **Why:** it checks the deploy path itself, the cross-build from an x86 machine, and only the final stage runs under emulation, so the build stays fast. The `binfmt` image runs privileged, so it is pinned by digest like the actions are by SHA; Dependabot does not update an image named in a `run:` step, so a new digest is taken by hand (`docker buildx imagetools inspect tonistiigi/binfmt`) when emulation needs a newer QEMU.
+- **Rejected:** GitHub's native arm64 runner, faster but it skips the cross-build the maintainer runs; `docker/setup-qemu-action` and `setup-buildx-action`, two more dependencies that pull the same `binfmt` image.

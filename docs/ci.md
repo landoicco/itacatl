@@ -11,7 +11,7 @@ What every change goes through before it reaches `main`: the CI workflow, the ru
 | `Backend` | `mvn verify`: Spotless, compilation, tests (Flyway migrations on PostgreSQL via Testcontainers) |
 | `Frontend` | `npm ci`, Prettier, ESLint, Vitest, build |
 | `Terraform` | `fmt`, TFLint, terraform-docs, Trivy (`trivy config`), and for each stack and module `init -backend=false`, `validate` and `test` against a mocked AWS provider ([Terraform guide](terraform.md#checks-without-aws)) |
-| `Docker images` | Both Dockerfiles build; the backend also for arm64, the architecture of the AWS instances, cross-built as the [deploy](terraform.md#deploying-the-backend) does |
+| `Docker images` | Both Dockerfiles build; the backend also for arm64 (the AWS instances' architecture), cross-built under QEMU as the [deploy](terraform.md#deploying-the-backend) does ([D-007](decisions.md#d-007--2026-12-29--ci-cross-builds-the-arm64-backend-image-as-the-runbook-does)) |
 
 The workflow has read-only permissions and actions are pinned to a commit SHA.
 
