@@ -33,6 +33,12 @@ output "backend_origin_domain_name" {
   value       = module.backend.origin_domain_name
 }
 
+output "demo_password" {
+  description = "Password of every demo account the seed creates, or null without a seed file. Read it with terraform output -raw demo_password."
+  value       = module.backend.seed_user_password
+  sensitive   = true
+}
+
 output "frontend_bucket_name" {
   description = "S3 bucket the frontend's build is uploaded to."
   value       = module.frontend.bucket_name

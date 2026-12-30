@@ -36,6 +36,7 @@ module "backend" {
 
   root_volume_size = local.backend_root_volume_gb
   spot_max_price   = local.backend_spot_max_price
+  seed_file        = var.seed_file
 
   database_security_group_id      = module.database.security_group_id
   database_address                = module.database.address

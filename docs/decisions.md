@@ -61,3 +61,10 @@ Big technical decisions live as ADRs in [docs/adr/](adr/README.md).
 - **Decision:** a budget action that stops the instance and the database when the month's cost reaches the ceiling.
 - **Why:** a true hard cap, but it takes the marketplace down, and nothing has run in AWS yet to show it is needed.
 - **Revisit when:** the app is launched and usage costs approach the ceiling.
+
+### D-010 · 2026-12-30 · Demo deploys load sample data through Parameter Store
+- **Status:** Accepted
+- **Context:** the runbook's smoke test opens a shop and signs in to the owner panel, but prod starts with an empty database: the seed is off by default, and only the `local` profile sets the demo password. The deploy-ready definition ([D-006](#d-006--2026-12-29--the-next-release-is-v030-deploy-ready-infrastructure-on-the-current-product)) needs that runbook to go end to end.
+- **Decision:** an optional `seed_file` in prod's `terraform.tfvars`. With it, the `backend` module writes the seed's settings under the app's Parameter Store path, with a random demo password as a SecureString that the `demo_password` output gives back. Without it, the default, no parameter exists and prod starts empty.
+- **Why:** it reuses the seeder as it is, which loads an empty database only and requires a password, and the path the `aws` profile already imports, so neither Java nor IAM changes. Standard parameters cost nothing. The demo accounts are reachable from the internet, so their password is random and lives only in the encrypted state and Parameter Store, never in git.
+- **Rejected:** `aws ssm put-parameter` by hand in the runbook, outside the state, so a destroy leaves the parameters behind and nothing tests them; a smoke test without data, which leaves sign-in and cookies through CloudFront unchecked; a command to create an owner, product work ahead of its slice.

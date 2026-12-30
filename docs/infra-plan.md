@@ -187,7 +187,7 @@ One PR per module, in this order; each joins `envs/prod` in the same PR, so the 
 
 ### Phase 4: Ephemeral deploy and evidence
 - [ ] Add `awscli2` to `flake.nix`; apply the bootstrap and migrate its state ([runbook](terraform.md#first-deploy))
-- [ ] Apply, seed sample data and run a smoke test
+- [ ] Apply with `seed_file` ([D-010](decisions.md#d-010--2026-12-30--demo-deploys-load-sample-data-through-parameter-store)) and run a smoke test
 - [ ] Load test with k6 and capture the dashboard
 - [ ] Simulate a spot interruption and measure recovery
 - [ ] Restore the database from a snapshot

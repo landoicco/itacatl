@@ -8,6 +8,7 @@ The Spring Boot backend on one spot Graviton instance, kept running by an Auto S
 - **Reachable only from CloudFront.** The security group admits CloudFront's origin-facing prefix list on 8080, and nothing else: no SSH, since Session Manager opens a shell through the instance's role. It starts connections only to the database (5432, the module adds the database's ingress rule too) and to HTTPS, where AWS's APIs are; without a NAT gateway or VPC endpoints they are reached over the internet. The security group alone cannot tell this distribution from another account's, so the app also requires a secret header that only this one adds (below).
 - **No database secret on the instance.** The user data passes only names and addresses. The app reads the master user's credentials from Secrets Manager to migrate, and signs in as `itacatl_app` with an IAM token; the role allows `rds-db:connect` for that user only.
 - **The origin secret.** A 48-character `random_password`, stored as an SSM SecureString at `/<name>/backend/app/itacatl.origin.secret` and output for the frontend module, which has CloudFront send it in `X-Origin-Verify`. The app imports every parameter under `/<name>/backend/app/`, each named after its Spring property, and rejects any request without the header ([origin verification](../../../docs/security.md#origin-verification)); the role reads only that path. To rotate it: `terraform apply -replace=module.backend.random_password.origin_secret`, then an instance refresh, since the app reads it only at start; requests fail with 403 in between.
+- **Sample data, on demand.** With `seed_file`, the module writes `itacatl.seed.enabled`, `itacatl.seed.file` and `itacatl.seed.user-password` under the same path, the password a 24-character `random_password` stored as a SecureString and output for the stack. The app seeds only an empty database, so later instances skip it. Without `seed_file`, the default, none of the parameters exists; the password stays in the state anyway, because the seeded accounts keep theirs when the seed is turned off and on again. The input accepts only the files in `backend/src/main/resources/seed`, which the image ships: any other name would fail every start of the app ([D-010](../../../docs/decisions.md#d-010--2026-12-30--demo-deploys-load-sample-data-through-parameter-store)).
 - **Each permission names its resource.** Only ECR's sign-in and `cloudwatch:PutMetricData` apply to every resource, as AWS requires; the latter only in the module's own namespace. The instance may associate the Elastic IP only with instances that carry its own profile, and report only to its own group.
 - **A hung app is replaced.** Once in service, the group watches only EC2's status checks, which pass while the app hangs, and Docker restarts the container only when it exits. A systemd timer, installed by the user data right before the instance reports ready, calls `/actuator/health/liveness` every minute; after five failures in a row, which leave room for a restart, it marks the instance `Unhealthy` with `set-instance-health`, and the group replaces it. Liveness leaves the database out (`management.endpoint.health.probes.enabled`), so a database outage does not get a healthy backend replaced; the full `/actuator/health`, database included, still gates going into service. A load balancer's health check would do the same for about $16/month.
 - **Memory and disk.** EC2 does not report them, so the CloudWatch agent publishes `mem_used_percent` and `disk_used_percent` of `/`, once a minute, to the `<name>/backend` namespace, the disk also aggregated by `path` alone so the alarm does not depend on the file system's type: three custom metrics, within CloudWatch's free ten. Without a host dimension, every instance the group launches writes to the same series, so the [observability](../observability/README.md) module's alarms outlive a replacement. The agent starts while the app boots, adding nothing to a deploy's downtime, and it is optional: if it fails to install or start, the instance only logs it and serves anyway. The group also publishes `GroupInServiceInstances`, which has no charge.
@@ -57,6 +58,7 @@ A mocked provider cannot check these against AWS; confirm them on the first appl
 - The app migrates and signs in as `itacatl_app` (its logs in CloudWatch), and the Elastic IP's DNS name answers `/actuator/health` from CloudFront.
 - The `amazon-cloudwatch-agent` package installs from Amazon Linux's repository, and `<name>/backend` shows `mem_used_percent` with no dimension and `disk_used_percent` aggregated by `path=/` alone, the dimensions the alarms expect.
 - The app imports `/<name>/backend/app/` at start with `ssm:GetParametersByPath` on the path alone, and decrypts the SecureString with SSM's own key without a `kms:Decrypt` grant; otherwise it does not start, and its log says why.
+- With `seed_file`, after the first deploy the app's log shows `📦 Seeded … businesses`, and a replacement's shows `⏭️ Marketplace already has businesses`.
 - `systemctl list-timers backend-watchdog.timer` shows the watchdog. Stopping the container (`docker stop backend`) gets the instance marked `Unhealthy` within about five minutes, and the group replaces it.
 
 <!-- BEGIN_TF_DOCS -->
@@ -96,11 +98,15 @@ No modules.
 | [aws_security_group.this](https://registry.terraform.io/providers/hashicorp/aws/latest/docs/resources/security_group) | resource |
 | [aws_ssm_parameter.image_tag](https://registry.terraform.io/providers/hashicorp/aws/latest/docs/resources/ssm_parameter) | resource |
 | [aws_ssm_parameter.origin_secret](https://registry.terraform.io/providers/hashicorp/aws/latest/docs/resources/ssm_parameter) | resource |
+| [aws_ssm_parameter.seed_enabled](https://registry.terraform.io/providers/hashicorp/aws/latest/docs/resources/ssm_parameter) | resource |
+| [aws_ssm_parameter.seed_file](https://registry.terraform.io/providers/hashicorp/aws/latest/docs/resources/ssm_parameter) | resource |
+| [aws_ssm_parameter.seed_user_password](https://registry.terraform.io/providers/hashicorp/aws/latest/docs/resources/ssm_parameter) | resource |
 | [aws_vpc_security_group_egress_rule.https](https://registry.terraform.io/providers/hashicorp/aws/latest/docs/resources/vpc_security_group_egress_rule) | resource |
 | [aws_vpc_security_group_egress_rule.to_database](https://registry.terraform.io/providers/hashicorp/aws/latest/docs/resources/vpc_security_group_egress_rule) | resource |
 | [aws_vpc_security_group_ingress_rule.database_from_backend](https://registry.terraform.io/providers/hashicorp/aws/latest/docs/resources/vpc_security_group_ingress_rule) | resource |
 | [aws_vpc_security_group_ingress_rule.from_cloudfront](https://registry.terraform.io/providers/hashicorp/aws/latest/docs/resources/vpc_security_group_ingress_rule) | resource |
 | [random_password.origin_secret](https://registry.terraform.io/providers/hashicorp/random/latest/docs/resources/password) | resource |
+| [random_password.seed_user](https://registry.terraform.io/providers/hashicorp/random/latest/docs/resources/password) | resource |
 | [aws_caller_identity.current](https://registry.terraform.io/providers/hashicorp/aws/latest/docs/data-sources/caller_identity) | data source |
 | [aws_ec2_managed_prefix_list.cloudfront](https://registry.terraform.io/providers/hashicorp/aws/latest/docs/data-sources/ec2_managed_prefix_list) | data source |
 | [aws_partition.current](https://registry.terraform.io/providers/hashicorp/aws/latest/docs/data-sources/partition) | data source |
@@ -122,6 +128,7 @@ No modules.
 | instance\_types | Graviton instance types the spot instance may be, all with 2 GB or more. More types make it rarer for none to have spot capacity. | `list(string)` | ```[ "t4g.small", "c6g.medium", "c7g.medium" ]``` | no |
 | log\_retention\_days | Days CloudWatch keeps the backend's logs. | `number` | `14` | no |
 | root\_volume\_size | Size of the instance's root volume, in GB. | `number` | `8` | no |
+| seed\_file | Seed file the app loads sample businesses and demo accounts from into an empty database, such as classpath:seed/ice-cream-shops.en.json. Null, the default, loads none: a real business's deployment starts empty. | `string` | `null` | no |
 | spot\_max\_price | Most the spot instance may cost, in USD per hour. It bounds compute in the cost ceiling: above it, AWS reclaims the instance and launches none until the price drops. | `number` | `0.0125` | no |
 
 ## Outputs
@@ -138,5 +145,7 @@ No modules.
 | public\_ip | The backend's Elastic IP. |
 | repository\_url | URL of the ECR repository that deploys push the backend image to. |
 | security\_group\_id | Security group of the backend instance. |
+| seed\_file | Seed file the app is told to load, as written to Parameter Store, or null when none is given. |
+| seed\_user\_password | Password of every demo account the seed creates, or null when no seed file is given. |
 | subnet\_ids | Subnets the Auto Scaling group launches the instance in. |
 <!-- END_TF_DOCS -->

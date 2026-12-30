@@ -48,6 +48,18 @@ output "metrics_namespace" {
   value       = local.metrics_namespace
 }
 
+output "seed_file" {
+  description = "Seed file the app is told to load, as written to Parameter Store, or null when none is given."
+  # The provider marks every parameter's value sensitive; a file name is not a secret.
+  value = nonsensitive(one(aws_ssm_parameter.seed_file[*].value))
+}
+
+output "seed_user_password" {
+  description = "Password of every demo account the seed creates, or null when no seed file is given."
+  value       = var.seed_file == null ? null : random_password.seed_user.result
+  sensitive   = true
+}
+
 output "origin_secret" {
   description = "Secret CloudFront sends in the X-Origin-Verify header, which the app requires on every request but its health checks."
   value       = random_password.origin_secret.result

@@ -114,6 +114,45 @@ resource "random_password" "origin_secret" {
   special = false
 }
 
+# Sample data for demo deploys only, never a real business's. The app seeds an empty database
+# only, so later starts skip it.
+resource "aws_ssm_parameter" "seed_enabled" {
+  count = var.seed_file == null ? 0 : 1
+
+  name        = "${local.app_parameters_path}itacatl.seed.enabled"
+  description = "Loads the sample marketplace into an empty database at start"
+  type        = "String"
+  value       = "true"
+}
+
+resource "aws_ssm_parameter" "seed_file" {
+  count = var.seed_file == null ? 0 : 1
+
+  name        = "${local.app_parameters_path}itacatl.seed.file"
+  description = "Seed file the sample marketplace is loaded from"
+  type        = "String"
+  value       = var.seed_file
+}
+
+resource "aws_ssm_parameter" "seed_user_password" {
+  count = var.seed_file == null ? 0 : 1
+
+  name        = "${local.app_parameters_path}itacatl.seed.user-password"
+  description = "Password of every demo account the seed creates"
+  # Encrypted with SSM's own key, which has no monthly charge.
+  type  = "SecureString"
+  value = random_password.seed_user.result
+}
+
+# Random rather than the local profile's published one, because the demo accounts are reachable
+# from the internet. It lives in the state, and the stack outputs it for the smoke test. Kept
+# without a seed file too: the seeded accounts keep their password, so turning the seed off and on
+# again must not generate another one.
+resource "random_password" "seed_user" {
+  length  = 24
+  special = false
+}
+
 # --- The instance's address ---
 
 # CloudFront needs an origin that does not change, and every instance the group launches has a

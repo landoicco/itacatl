@@ -32,6 +32,12 @@ variable "domain" {
   default = null
 }
 
+variable "seed_file" {
+  description = "Seed file the backend loads sample businesses and demo accounts from into an empty database, set by whoever launches (git-ignored terraform.tfvars). Null, the default, starts empty, as a real business's deployment should."
+  type        = string
+  default     = null
+}
+
 variable "alarm_email" {
   description = "Address the alarms are sent to, set by whoever launches (git-ignored terraform.tfvars). AWS emails it a confirmation link that must be followed."
   type        = string
