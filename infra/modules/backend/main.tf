@@ -417,8 +417,8 @@ resource "aws_autoscaling_group" "this" {
       on_demand_base_capacity                  = 0
       on_demand_percentage_above_base_capacity = 0
       spot_allocation_strategy                 = "price-capacity-optimized"
-      # The ceiling's bound on compute (docs/infra-plan.md#estimated-monthly-cost). AWS advises
-      # against a maximum because it adds interruptions; here the bill comes first.
+      # The ceiling's bound on compute (docs/infra-plan.md#estimated-monthly-cost-if-left-running).
+      # AWS advises against a maximum because it adds interruptions; here the bill comes first.
       spot_max_price = tostring(var.spot_max_price)
     }
 
