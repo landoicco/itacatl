@@ -42,6 +42,11 @@ run "one_spot_instance_and_never_on_demand" {
   }
 
   assert {
+    condition     = tonumber(aws_autoscaling_group.this.mixed_instances_policy[0].instances_distribution[0].spot_max_price) == var.spot_max_price
+    error_message = "The spot instance must be capped at the maximum price given, the cost ceiling's bound on compute."
+  }
+
+  assert {
     condition     = aws_autoscaling_group.this.capacity_rebalance
     error_message = "Capacity rebalancing must be on, so a replacement starts before the instance is reclaimed."
   }
@@ -89,6 +94,12 @@ run "the_instance_is_hardened" {
   assert {
     condition     = aws_launch_template.this.block_device_mappings[0].ebs[0].encrypted == "true"
     error_message = "The root volume must be encrypted."
+  }
+
+  # The stack prices the volume against the cost ceiling.
+  assert {
+    condition     = aws_launch_template.this.block_device_mappings[0].ebs[0].volume_size == var.root_volume_size && aws_launch_template.this.block_device_mappings[0].ebs[0].volume_type == "gp3"
+    error_message = "The root volume must be gp3 and the size it is given."
   }
 
   assert {
@@ -336,4 +347,14 @@ run "a_single_instance_type_is_rejected" {
   }
 
   expect_failures = [var.instance_types]
+}
+
+run "an_uncapped_spot_price_is_rejected" {
+  command = plan
+
+  variables {
+    spot_max_price = 0
+  }
+
+  expect_failures = [var.spot_max_price]
 }

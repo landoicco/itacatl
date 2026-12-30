@@ -34,6 +34,19 @@ variable "instance_types" {
   }
 }
 
+variable "spot_max_price" {
+  description = "Most the spot instance may cost, in USD per hour. It bounds compute in the cost ceiling: above it, AWS reclaims the instance and launches none until the price drops."
+  type        = number
+  default     = 0.0125
+
+  # Without a price, AWS caps spot at the on-demand price, which leaves the bill unbounded by the
+  # estimate. A positive number is required so a cap can never be removed by accident.
+  validation {
+    condition     = var.spot_max_price > 0
+    error_message = "Give a positive maximum spot price, in USD per hour."
+  }
+}
+
 variable "root_volume_size" {
   description = "Size of the instance's root volume, in GB."
   type        = number

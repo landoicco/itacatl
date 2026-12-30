@@ -32,6 +32,27 @@ run "the_database_is_single_az" {
   }
 }
 
+# The stack prices these inputs against the cost ceiling, so the instance must follow them, and its
+# storage must never grow on its own.
+run "the_cost_follows_the_inputs" {
+  command = plan
+
+  variables {
+    instance_class    = "db.t4g.small"
+    allocated_storage = 30
+  }
+
+  assert {
+    condition     = aws_db_instance.this.instance_class == "db.t4g.small" && aws_db_instance.this.allocated_storage == 30
+    error_message = "The instance must take the class and storage it is given."
+  }
+
+  assert {
+    condition     = aws_db_instance.this.storage_type == "gp3" && coalesce(aws_db_instance.this.max_allocated_storage, 0) == 0
+    error_message = "The storage must be gp3 with autoscaling off, so its size and cost stay fixed."
+  }
+}
+
 run "the_data_is_protected" {
   command = plan
 

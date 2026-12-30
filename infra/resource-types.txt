@@ -1,0 +1,49 @@
+# Every resource type the stacks may declare, and what it costs. CI runs check-resource-types.sh,
+# which fails on a type not listed here: a new type is priced, or shown to be free, in the same PR
+# that adds it (docs/infra-plan.md#estimated-monthly-cost-if-left-running).
+#
+# fixed: a row of the estimate, priced by envs/prod/tests/cost.tftest.hcl
+# usage: billed by use, inside the estimate's usage allowance
+# free:  no charge of its own
+aws_acm_certificate                                free
+aws_acm_certificate_validation                     free
+aws_autoscaling_group                              free    # its instance is priced through the launch template
+aws_cloudfront_distribution                        usage   # 1 TB and 10 million requests a month always free
+aws_cloudfront_function                            usage   # 2 million invocations a month always free
+aws_cloudfront_origin_access_control               free
+aws_cloudwatch_dashboard                           free    # up to 3 dashboards
+aws_cloudwatch_log_group                           usage   # 5 GB of logs a month always free
+aws_cloudwatch_metric_alarm                        free    # up to 10 alarms
+aws_db_instance                                    fixed   # instance class and storage, plus its master secret
+aws_db_parameter_group                             free
+aws_db_subnet_group                                free
+aws_default_security_group                         free
+aws_ecr_lifecycle_policy                           free
+aws_ecr_repository                                 usage   # image storage, at most ten images
+aws_eip                                            fixed   # public IPv4
+aws_iam_instance_profile                           free
+aws_iam_role                                       free
+aws_iam_role_policy                                free
+aws_iam_role_policy_attachment                     free
+aws_internet_gateway                               free
+aws_launch_template                                fixed   # spot compute at its cap and the root volume
+aws_route53_record                                 free    # alias queries are free; the hosted zone is an account prerequisite
+aws_route_table                                    free
+aws_route_table_association                        free
+aws_s3_bucket                                      usage   # the state and the frontend's build
+aws_s3_bucket_lifecycle_configuration              free
+aws_s3_bucket_ownership_controls                   free
+aws_s3_bucket_policy                               free
+aws_s3_bucket_public_access_block                  free
+aws_s3_bucket_server_side_encryption_configuration free
+aws_s3_bucket_versioning                           free
+aws_security_group                                 free
+aws_sns_topic                                      usage   # 1,000 email notifications a month always free
+aws_sns_topic_subscription                         free
+aws_ssm_parameter                                  free    # standard tier
+aws_subnet                                         free
+aws_vpc                                            free
+aws_vpc_security_group_egress_rule                 free
+aws_vpc_security_group_ingress_rule                free
+random_id                                          free    # computed locally
+random_password                                    free    # computed locally
