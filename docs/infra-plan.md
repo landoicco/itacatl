@@ -171,7 +171,7 @@ One PR per module, in this order; each joins `envs/prod` in the same PR, so the 
 - [x] `backend` module; add `trivy` to `flake.nix`, now that there are resources worth scanning
 - [x] `frontend` module, with the domain as an optional deployment setting
 - [x] `observability` module, with the CloudWatch agent and a watchdog in the `backend` module
-- [x] The application's `aws` profile: database access through IAM, the master secret from Secrets Manager ([guide](aws-profile.md)). The app reads nothing from SSM yet: the image tag there is read by the instance's user data, and SecureString parameters join when the app needs a secret other than the database's
+- [x] The application's `aws` profile: database access through IAM, the master secret from Secrets Manager, its other settings from Parameter Store ([guide](aws-profile.md))
 - [x] The runbook's remaining parts: the [account prerequisites](terraform.md#account-prerequisites) and the [first-apply checks](terraform.md#first-apply-checks) of every module in one place
 - [ ] `notifications` module, postponed until slices 5 and 6 need it
 
@@ -183,7 +183,7 @@ One PR per module, in this order; each joins `envs/prod` in the same PR, so the 
 - [x] Check the cost ceiling on PRs, offline: the worst month priced in a mocked test and every resource type priced in an allowlist, instead of Infracost, which needs an account ([estimate](#estimated-monthly-cost-if-left-running), [D-008](decisions.md#d-008--2026-12-29--the-cost-ceiling-is-checked-offline-not-by-infracost))
 - [x] Build the backend image for arm64 too, in the `Docker images` job
 
-**Done when:** the infrastructure is [deploy-ready](#deploy-ready), which closes release `v0.3.0` ([D-006](decisions.md#d-006--2026-12-29--the-next-release-is-v030-deploy-ready-infrastructure-on-the-current-product)).
+**Done when:** the infrastructure is [deploy-ready](#deploy-ready), which closes release `v0.3.0` ([D-006](decisions.md#d-006--2026-12-29--the-next-release-is-v030-deploy-ready-infrastructure-on-the-current-product)). Met on 2026-12-30, with `v0.3.0`.
 
 ### Phase 4: Ephemeral deploy and evidence
 - [ ] Add `awscli2` to `flake.nix`; apply the bootstrap and migrate its state ([runbook](terraform.md#first-deploy))
