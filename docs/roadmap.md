@@ -5,10 +5,10 @@ Where the work stands and what comes next. Product slices are detailed in the [r
 ## Now
 _Updated 2026-12-29_
 - **Branch:** `infra/cost-guards`: check the $30 ceiling offline instead of with Infracost, step 2 of 3 towards release `v0.3.0` ([D-006](decisions.md#d-006--2026-12-29--the-next-release-is-v030-deploy-ready-infrastructure-on-the-current-product)).
-- **Done:** worst-month cost test, resource type allowlist in CI and a $0.0125/hour spot cap ([D-008](decisions.md#d-008--2026-12-29--the-cost-ceiling-is-checked-offline-not-by-infracost)); the estimate reworked with AWS prices of 2026-12-29; budget action deferred ([D-009](decisions.md#d-009--2026-12-29--a-budget-action-that-stops-prod-at-the-ceiling)).
+- **Done:** worst-month cost test, resource type allowlist in CI and a $0.0125/hour spot cap ([D-008](decisions.md#d-008--2026-12-29--the-cost-ceiling-is-checked-offline-not-by-infracost)); the estimate reworked with AWS prices of 2026-12-29; budget action deferred ([D-009](decisions.md#d-009--2026-12-29--a-budget-action-that-stops-prod-at-the-ceiling)); docs-gardener review applied; CI green.
 - **Infrastructure:** ready but off; nothing is created in AWS until the maintainer launches, under a hard $30/month ceiling ([cost rules](infra-plan.md#cost-rules)).
-- **In progress / uncommitted:** the docs review fixes, until committed.
-- **Next:** commit the review fixes, push, handoff and merge; then the `v0.3.0` release PR.
+- **In progress / uncommitted:** nothing; the PR is ready to merge once this handoff is pushed.
+- **Next:** push and merge; then the `v0.3.0` release PR, walking the [deploy-ready](infra-plan.md#deploy-ready) checklist first.
 - **Open questions:** none.
 
 ## Next
