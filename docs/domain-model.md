@@ -214,8 +214,8 @@ To add a rule: a factory method in `BusinessRuleException` with a new code, a te
 
 `MarketplaceSeeder` loads businesses, catalogs and menus from a JSON file at startup:
 
-- **Enabled** with `itacatl.seed.enabled=true` (the `local` profile does it; off by default, so production never gets sample data by accident).
-- **The file is a deployment setting**, like the UI's default locale: `itacatl.seed.file` defaults to `seed/ice-cream-shops.en.json`, and a Mexican deployment sets `ITACATL_SEED_FILE=classpath:seed/ice-cream-shops.es-MX.json`. Business content is stored as written, never machine-translated.
+- **Enabled** with `itacatl.seed.enabled=true` (the `local` profile does it, and a demo deploy in AWS through Parameter Store; off by default, so production never gets sample data by accident).
+- **The file is a deployment setting**, like the UI's default locale: `itacatl.seed.file` defaults to `seed/ice-cream-shops.en.json`, and a Mexican deployment sets `ITACATL_SEED_FILE=classpath:seed/ice-cream-shops.es-MX.json`. In AWS, prod's `seed_file` sets it ([aws profile](aws-profile.md#app-settings-parameter-store)). Business content is stored as written, never machine-translated.
 - **Menus use a day offset**, not dates, so there are always menus for today and the next days. Each menu takes the business's first window that day, and is skipped if the business is closed.
 - **Demo accounts:** the file lists `users` (email and name) and each business its `members` with a role. Ana owns two shops, which shows one account running several businesses; Luis owns one and is staff in another. The file holds no passwords: every account gets `itacatl.seed.user-password`, and seeding fails fast without it. The `local` profile sets a published one (`itacatl-demo`); a demo deploy in AWS gets a random one from Parameter Store ([aws profile](aws-profile.md#app-settings-parameter-store)).
 - **Only into an empty database**, so restarting never duplicates data.

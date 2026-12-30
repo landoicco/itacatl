@@ -114,9 +114,8 @@ resource "random_password" "origin_secret" {
   special = false
 }
 
-# Sample data, only when a seed file is given: an ephemeral demo deploy gets shops and accounts to
-# smoke test and load test, a real business's deployment gets none. The app seeds an empty
-# database only, so later starts of the instance skip it.
+# Sample data for demo deploys only, never a real business's. The app seeds an empty database
+# only, so later starts skip it.
 resource "aws_ssm_parameter" "seed_enabled" {
   count = var.seed_file == null ? 0 : 1
 

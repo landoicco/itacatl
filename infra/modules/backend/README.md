@@ -58,7 +58,7 @@ A mocked provider cannot check these against AWS; confirm them on the first appl
 - The app migrates and signs in as `itacatl_app` (its logs in CloudWatch), and the Elastic IP's DNS name answers `/actuator/health` from CloudFront.
 - The `amazon-cloudwatch-agent` package installs from Amazon Linux's repository, and `<name>/backend` shows `mem_used_percent` with no dimension and `disk_used_percent` aggregated by `path=/` alone, the dimensions the alarms expect.
 - The app imports `/<name>/backend/app/` at start with `ssm:GetParametersByPath` on the path alone, and decrypts the SecureString with SSM's own key without a `kms:Decrypt` grant; otherwise it does not start, and its log says why.
-- With `seed_file`, the first instance's log shows `📦 Seeded … businesses`, and a replacement's shows `⏭️ Marketplace already has businesses`.
+- With `seed_file`, after the first deploy the app's log shows `📦 Seeded … businesses`, and a replacement's shows `⏭️ Marketplace already has businesses`.
 - `systemctl list-timers backend-watchdog.timer` shows the watchdog. Stopping the container (`docker stop backend`) gets the instance marked `Unhealthy` within about five minutes, and the group replaces it.
 
 <!-- BEGIN_TF_DOCS -->

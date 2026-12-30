@@ -309,7 +309,7 @@ What it does not do is encrypt the hop. TLS to the instance needs a certificate 
 - **Only sign-in is rate-limited.** Other public endpoints are read-only and cheap; a general limit would go to the edge.
 - **The hop from CloudFront to the instance is not encrypted** ([ADR 0006](adr/0006-origin-secret-header.md)).
 - **Disabling an account does not end its open sessions**; they last until they expire. Signing the user out everywhere (above) would close the gap.
-- **Accounts only come from the seed.** Registration, staff invitations and password resets are not built.
+- **Accounts only come from the seed.** Registration, staff invitations and password resets are not built. A demo deploy in AWS gives them a random password, not the published local one ([D-010](decisions.md#d-010--2026-12-30--demo-deploys-load-sample-data-through-parameter-store)).
 
 ## Tests
 

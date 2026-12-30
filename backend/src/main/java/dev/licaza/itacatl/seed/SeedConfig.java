@@ -7,7 +7,8 @@ import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.core.io.Resource;
 
-// Off by default, so production never gets sample data by accident; the local profile enables it
+// Off by default, so production never gets sample data by accident; the local profile and demo
+// deploys (D-010) enable it
 @Configuration
 @ConditionalOnProperty(name = "itacatl.seed.enabled", havingValue = "true")
 public class SeedConfig {
