@@ -266,7 +266,7 @@ run "no_sample_data_without_a_seed_file" {
       length(aws_ssm_parameter.seed_enabled) == 0 &&
       length(aws_ssm_parameter.seed_file) == 0 &&
       length(aws_ssm_parameter.seed_user_password) == 0 &&
-      length(random_password.seed_user) == 0
+      output.seed_user_password == null
     )
     error_message = "Without a seed file, the app must get no seed settings, so a real deployment starts empty."
   }
@@ -294,7 +294,8 @@ run "a_seed_file_loads_sample_data_with_a_random_password" {
     condition = (
       aws_ssm_parameter.seed_user_password[0].type == "SecureString" &&
       aws_ssm_parameter.seed_user_password[0].name == "/itacatl-test/backend/app/itacatl.seed.user-password" &&
-      length(random_password.seed_user[0].result) >= 20
+      length(random_password.seed_user.result) >= 20 &&
+      output.seed_user_password == random_password.seed_user.result
     )
     error_message = "The demo accounts' password must be random, long, and kept as a SecureString."
   }
@@ -308,6 +309,49 @@ run "a_seed_file_outside_the_image_is_rejected" {
   }
 
   expect_failures = [var.seed_file]
+}
+
+# A typo would pass a pattern and fail every start of the app.
+run "a_seed_file_the_image_does_not_ship_is_rejected" {
+  command = plan
+
+  variables {
+    seed_file = "classpath:seed/ice-cream-shop.en.json"
+  }
+
+  expect_failures = [var.seed_file]
+}
+
+# The seeded accounts keep the password they got, so the seed's settings come and go with the
+# file, but the password stays.
+run "turning_the_seed_off_and_on_keeps_the_password" {
+  command = apply
+
+  variables {
+    seed_file = "classpath:seed/ice-cream-shops.en.json"
+  }
+}
+
+run "the_seed_turned_off" {
+  command = apply
+
+  assert {
+    condition     = length(aws_ssm_parameter.seed_user_password) == 0 && output.seed_user_password == null
+    error_message = "Without a seed file, the seed's settings must go."
+  }
+}
+
+run "the_seed_turned_on_again" {
+  command = apply
+
+  variables {
+    seed_file = "classpath:seed/ice-cream-shops.en.json"
+  }
+
+  assert {
+    condition     = output.seed_user_password == run.turning_the_seed_off_and_on_keeps_the_password.seed_user_password
+    error_message = "Turning the seed on again must keep the password the seeded accounts already have."
+  }
 }
 
 # Applied against the mock, because the user data and the policy name resources that are unknown

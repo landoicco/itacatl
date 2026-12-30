@@ -141,14 +141,14 @@ resource "aws_ssm_parameter" "seed_user_password" {
   description = "Password of every demo account the seed creates"
   # Encrypted with SSM's own key, which has no monthly charge.
   type  = "SecureString"
-  value = random_password.seed_user[0].result
+  value = random_password.seed_user.result
 }
 
 # Random rather than the local profile's published one, because the demo accounts are reachable
-# from the internet. It lives in the state, and the stack outputs it for the smoke test.
+# from the internet. It lives in the state, and the stack outputs it for the smoke test. Kept
+# without a seed file too: the seeded accounts keep their password, so turning the seed off and on
+# again must not generate another one.
 resource "random_password" "seed_user" {
-  count = var.seed_file == null ? 0 : 1
-
   length  = 24
   special = false
 }

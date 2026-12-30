@@ -32,6 +32,7 @@ _Updated 2026-12-29_
 - A flow video in the README, once more screens exist.
 - More observability once real traffic exists, within CloudWatch's free metrics and alarms: an `ERROR` log metric filter, a `CPUSurplusCreditsCharged` alarm, a few Micrometer metrics, Database Insights Standard ([observability module](../infra/modules/observability/README.md)).
 - Edge protection through CloudFront's free flat-rate plan ([D-002](decisions.md#d-002--2026-11-27--edge-protection-through-cloudfronts-free-flat-rate-plan)).
+- Sample menus that follow the calendar on a long-running demo deploy: the seed dates them from its one run into an empty database ([D-010](decisions.md#d-010--2026-12-30--demo-deploys-load-sample-data-through-parameter-store)).
 - TLS on the hop from CloudFront to the backend ([D-003](decisions.md#d-003--2026-11-27--tls-on-the-hop-from-cloudfront-to-the-backend)).
 
 ## Done

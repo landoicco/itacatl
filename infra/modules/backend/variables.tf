@@ -70,10 +70,13 @@ variable "seed_file" {
   type        = string
   default     = null
 
-  # The seed files ship inside the image; anything else would fail the app's start.
+  # Only the seed files the image ships: any other name passes the apply and then fails every start
+  # of the app, so the group would keep replacing the instance.
   validation {
-    condition     = var.seed_file == null || can(regex("^classpath:seed/[A-Za-z0-9.-]+\\.json$", var.seed_file))
-    error_message = "Give a seed file in the image, such as classpath:seed/ice-cream-shops.en.json, or null for none."
+    condition = var.seed_file == null || contains([
+      for file in fileset("${path.module}/../../../backend/src/main/resources/seed", "*.json") : "classpath:seed/${file}"
+    ], var.seed_file)
+    error_message = "Give a seed file in backend/src/main/resources/seed, such as classpath:seed/ice-cream-shops.en.json, or null for none."
   }
 }
 

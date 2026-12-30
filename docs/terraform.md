@@ -199,7 +199,7 @@ The stacks create everything except these, which are set up by hand on the accou
    ```
    `terraform.tfvars` takes the address the alarms are emailed to, which is required, and, optionally, the business's own domain, whose hosted zone must already exist in Route 53. Without a domain, the marketplace is served on CloudFront's own `*.cloudfront.net` domain.
 
-   For a demo deploy, also set `seed_file`: the app's first start, after the deploy in step 6, then loads sample shops and the demo accounts into the empty database, with a random password ([D-010](decisions.md#d-010--2026-12-30--demo-deploys-load-sample-data-through-parameter-store)). Leave it out for a real business. Removing it later stops the seed from the next instance start, but keeps what it loaded.
+   For a demo deploy, also set `seed_file`: the app's first start, after the deploy in step 6, then loads sample shops and the demo accounts into the empty database, with a random password ([D-010](decisions.md#d-010--2026-12-30--demo-deploys-load-sample-data-through-parameter-store)). Leave it out for a real business. The file counts only on that first start: the seed skips a database that has businesses, so switching to another file later changes nothing, and removing it keeps what was loaded (and the password). The menus are dated from that day, so a demo left running for days shows shops with no menu; to start over, destroy and apply again.
 
    The database takes about ten minutes, the CloudFront distribution several. The backend's instance boots too, but its image tag is still `none`, so it goes into service without the app until the first deploy; that is expected.
 

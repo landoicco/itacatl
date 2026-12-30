@@ -65,7 +65,7 @@ run "prod_starts_empty_unless_a_seed_file_is_given" {
   command = apply
 
   assert {
-    condition     = output.demo_password == null
+    condition     = output.demo_password == null && module.backend.seed_file == null
     error_message = "Without a seed file, prod must get no sample data and no demo password."
   }
 }
@@ -76,6 +76,11 @@ run "a_seed_file_reaches_the_backend_and_its_password_the_outputs" {
 
   variables {
     seed_file = "classpath:seed/ice-cream-shops.es-MX.json"
+  }
+
+  assert {
+    condition     = module.backend.seed_file == var.seed_file
+    error_message = "The backend must be told to load the seed file prod is given."
   }
 
   assert {
