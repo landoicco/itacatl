@@ -9,3 +9,8 @@ alarm_email = "alerts@example.com"
 #   name    = "shop.example.com"
 #   zone_id = "Z0123456789ABCDEFGHIJ" # aws route53 list-hosted-zones
 # }
+
+# Optional: sample shops and demo accounts, loaded into the empty database on the first start, for
+# a demo deploy. Leave it out for a real business. The accounts' password: terraform output -raw
+# demo_password. Spanish content: classpath:seed/ice-cream-shops.es-MX.json
+# seed_file = "classpath:seed/ice-cream-shops.en.json"

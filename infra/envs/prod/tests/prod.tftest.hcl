@@ -61,6 +61,29 @@ run "the_backend_is_in_the_public_subnets" {
   }
 }
 
+run "prod_starts_empty_unless_a_seed_file_is_given" {
+  command = apply
+
+  assert {
+    condition     = output.demo_password == null
+    error_message = "Without a seed file, prod must get no sample data and no demo password."
+  }
+}
+
+# Applied, because the password is only generated then.
+run "a_seed_file_reaches_the_backend_and_its_password_the_outputs" {
+  command = apply
+
+  variables {
+    seed_file = "classpath:seed/ice-cream-shops.es-MX.json"
+  }
+
+  assert {
+    condition     = module.backend.seed_user_password != null && output.demo_password == module.backend.seed_user_password
+    error_message = "A seed file must reach the backend, and the demo accounts' password must be in the stack's outputs."
+  }
+}
+
 # Applied against the mock, because the Elastic IP's DNS name is unknown in a plan.
 run "cloudfront_sends_the_api_to_the_backends_address" {
   command = apply
