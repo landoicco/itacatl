@@ -33,10 +33,9 @@ public class AccountDatabaseService implements AccountService {
 
     List<MembershipDTO> businesses =
         membershipRepository.findWithBusinessByUserId(userId).stream()
-            .map(
-                m ->
-                    new MembershipDTO(
-                        m.getBusiness().getSlug(), m.getBusiness().getName(), m.getRole()))
+            .map(m ->
+                new MembershipDTO(
+                    m.getBusiness().getSlug(), m.getBusiness().getName(), m.getRole()))
             .toList();
 
     return new CurrentUserDTO(user.getEmail(), user.getName(), businesses);

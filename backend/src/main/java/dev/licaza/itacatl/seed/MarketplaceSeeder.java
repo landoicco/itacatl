@@ -127,11 +127,10 @@ public class MarketplaceSeeder {
         businessIds.size(),
         users.size());
     try {
-      transactions.executeWithoutResult(
-          status -> {
-            businessRepository.deleteAllById(businessIds);
-            userRepository.deleteAllById(users.stream().map(AppUser::getId).toList());
-          });
+      transactions.executeWithoutResult(status -> {
+        businessRepository.deleteAllById(businessIds);
+        userRepository.deleteAllById(users.stream().map(AppUser::getId).toList());
+      });
     } catch (RuntimeException cleanup) {
       failure.addSuppressed(cleanup);
     }
@@ -140,15 +139,14 @@ public class MarketplaceSeeder {
   // Keyed by email, so businesses can reference their members
   private Map<String, AppUser> seedUsers(List<SeedUser> seeds, String password) {
     return seeds.stream()
-        .map(
-            seed -> {
-              AppUser user = new AppUser();
-              user.setEmail(AppUser.normalizeEmail(seed.email()));
-              user.setName(seed.name());
-              // Encoded per account, so each hash gets its own salt
-              user.setPasswordHash(passwordEncoder.encode(password));
-              return userRepository.save(user);
-            })
+        .map(seed -> {
+          AppUser user = new AppUser();
+          user.setEmail(AppUser.normalizeEmail(seed.email()));
+          user.setName(seed.name());
+          // Encoded per account, so each hash gets its own salt
+          user.setPasswordHash(passwordEncoder.encode(password));
+          return userRepository.save(user);
+        })
         .collect(Collectors.toMap(AppUser::getEmail, user -> user));
   }
 
@@ -190,10 +188,9 @@ public class MarketplaceSeeder {
     List<BusinessHours> hours =
         hoursRepository.saveAll(
             seed.hours().stream()
-                .flatMap(
-                    h ->
-                        h.days().stream()
-                            .map(day -> new BusinessHours(tenantId, day, h.opens(), h.closes())))
+                .flatMap(h ->
+                    h.days().stream()
+                        .map(day -> new BusinessHours(tenantId, day, h.opens(), h.closes())))
                 .toList());
 
     Map<String, Item> items =

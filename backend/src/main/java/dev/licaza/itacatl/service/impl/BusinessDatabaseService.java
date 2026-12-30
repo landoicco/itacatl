@@ -52,15 +52,14 @@ public class BusinessDatabaseService implements BusinessService {
     Map<Long, List<String>> featuredItems = loadFeaturedItems(businesses);
 
     return businesses.stream()
-        .map(
-            business ->
-                new BusinessSummaryDTO(
-                    business.getSlug(),
-                    business.getName(),
-                    business.getDescription(),
-                    business.getTimeZone().getId(),
-                    schedules.get(business.getId()).statusAt(localNow(business)),
-                    featuredItems.getOrDefault(business.getId(), List.of())))
+        .map(business ->
+            new BusinessSummaryDTO(
+                business.getSlug(),
+                business.getName(),
+                business.getDescription(),
+                business.getTimeZone().getId(),
+                schedules.get(business.getId()).statusAt(localNow(business)),
+                featuredItems.getOrDefault(business.getId(), List.of())))
         .toList();
   }
 
@@ -154,10 +153,9 @@ public class BusinessDatabaseService implements BusinessService {
             .map(h -> new BusinessHoursDTO(h.getDayOfWeek(), h.getOpensAt(), h.getClosesAt()))
             .toList(),
         menus.stream()
-            .map(
-                menu ->
-                    new MenuSummaryDTO(
-                        menu.getId(), menu.getServiceDate(), menu.getStartsAt(), menu.getEndsAt()))
+            .map(menu ->
+                new MenuSummaryDTO(
+                    menu.getId(), menu.getServiceDate(), menu.getStartsAt(), menu.getEndsAt()))
             .toList());
   }
 

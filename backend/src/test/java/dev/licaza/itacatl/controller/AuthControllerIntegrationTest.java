@@ -182,8 +182,8 @@ class AuthControllerIntegrationTest {
 
   private static String credentials(String email, String password) {
     return """
-        {"email": "%s", "password": "%s"}
-        """
+    {"email": "%s", "password": "%s"}
+    """
         .formatted(email, password);
   }
 }

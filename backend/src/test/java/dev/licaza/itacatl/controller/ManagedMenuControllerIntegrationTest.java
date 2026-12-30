@@ -242,8 +242,8 @@ class ManagedMenuControllerIntegrationTest {
 
   private static String window(LocalDate date, String startsAt, String endsAt) {
     return """
-        {"serviceDate": "%s", "startsAt": "%s", "endsAt": "%s"}
-        """
+    {"serviceDate": "%s", "startsAt": "%s", "endsAt": "%s"}
+    """
         .formatted(date, startsAt, endsAt);
   }
 

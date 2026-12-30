@@ -42,15 +42,14 @@ public class MenuDatabaseService implements MenuService {
 
     List<MenuItemDTO> items =
         menuItemRepository.findByMenuIdWithItem(id).stream()
-            .map(
-                menuItem ->
-                    new MenuItemDTO(
-                        menuItem.getId(),
-                        menuItem.getItem().getName(),
-                        menuItem.getItem().getDescription(),
-                        menuItem.getPrice(),
-                        menuItem.getQuantity(),
-                        menuItem.getItem().isAlcoholic()))
+            .map(menuItem ->
+                new MenuItemDTO(
+                    menuItem.getId(),
+                    menuItem.getItem().getName(),
+                    menuItem.getItem().getDescription(),
+                    menuItem.getPrice(),
+                    menuItem.getQuantity(),
+                    menuItem.getItem().isAlcoholic()))
             .toList();
 
     return new MenuDetailDTO(

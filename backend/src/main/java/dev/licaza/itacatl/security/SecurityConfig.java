@@ -46,45 +46,38 @@ public class SecurityConfig {
       SecurityContextRepository securityContextRepository,
       @Qualifier("handlerExceptionResolver") HandlerExceptionResolver exceptionResolver)
       throws Exception {
-    http.authorizeHttpRequests(
-            auth ->
-                auth
-                    // The marketplace is public: customers browse without an account
-                    .requestMatchers(HttpMethod.GET, "/api/businesses/**", "/api/menus/**")
-                    .permitAll()
-                    .requestMatchers(HttpMethod.POST, "/api/auth/login")
-                    .permitAll()
-                    .requestMatchers("/actuator/health/**", "/error")
-                    .permitAll()
-                    .requestMatchers("/api/**")
-                    .authenticated()
-                    // Closed by default, so a new endpoint is never public by accident
-                    .anyRequest()
-                    .denyAll())
+    http.authorizeHttpRequests(auth ->
+            auth
+                // The marketplace is public: customers browse without an account
+                .requestMatchers(HttpMethod.GET, "/api/businesses/**", "/api/menus/**")
+                .permitAll()
+                .requestMatchers(HttpMethod.POST, "/api/auth/login")
+                .permitAll()
+                .requestMatchers("/actuator/health/**", "/error")
+                .permitAll()
+                .requestMatchers("/api/**")
+                .authenticated()
+                // Closed by default, so a new endpoint is never public by accident
+                .anyRequest()
+                .denyAll())
         // Cookie-based tokens the React app reads and sends back in a header. The repository is
         // shared with the login endpoint, which rotates the token after sign-in
         .csrf(csrf -> csrf.spa().csrfTokenRepository(csrfTokenRepository))
         // The SecurityContext lives in the HTTP session, which Spring Session stores in PostgreSQL
         .securityContext(context -> context.securityContextRepository(securityContextRepository))
-        .logout(
-            logout ->
-                logout
-                    .logoutUrl("/api/auth/logout")
-                    .logoutSuccessHandler(
-                        new HttpStatusReturningLogoutSuccessHandler(HttpStatus.NO_CONTENT)))
+        .logout(logout ->
+            logout
+                .logoutUrl("/api/auth/logout")
+                .logoutSuccessHandler(
+                    new HttpStatusReturningLogoutSuccessHandler(HttpStatus.NO_CONTENT)))
         // Security errors happen in filters, before Spring MVC. Handing them to the MVC exception
         // resolver lets GlobalExceptionHandler render them as Problem Details, like any other error
-        .exceptionHandling(
-            errors ->
-                errors
-                    .authenticationEntryPoint(
-                        (request, response, ex) ->
-                            resolve(
-                                exceptionResolver, request, response, ex, HttpStatus.UNAUTHORIZED))
-                    .accessDeniedHandler(
-                        (request, response, ex) ->
-                            resolve(
-                                exceptionResolver, request, response, ex, HttpStatus.FORBIDDEN)))
+        .exceptionHandling(errors ->
+            errors
+                .authenticationEntryPoint((request, response, ex) ->
+                    resolve(exceptionResolver, request, response, ex, HttpStatus.UNAUTHORIZED))
+                .accessDeniedHandler((request, response, ex) ->
+                    resolve(exceptionResolver, request, response, ex, HttpStatus.FORBIDDEN)))
         // No login page, redirects or browser popups: the React app has its own sign-in screen
         .formLogin(AbstractHttpConfigurer::disable)
         .httpBasic(AbstractHttpConfigurer::disable);
