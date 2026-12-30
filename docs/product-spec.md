@@ -162,7 +162,7 @@ The rework from the product catalog to this marketplace is built in vertical sli
 | 5 | Customer identity | WhatsApp OTP (logged locally), rate limits, customer session | Reserving with a verified phone |
 | 6 | Bank transfers and notifications | Payment states, CLABE and order reference, customer notifications | The full flow in this spec |
 
-Until slice 4, the app lets customers browse menus but not reserve.
+Until slice 4, the app lets customers browse menus but not reserve. Release `v0.3.0` ships this state with the infrastructure ready to deploy; slices 4 to 6 come in later versions ([D-006](decisions.md#d-006--2026-12-29--the-next-release-is-v030-deploy-ready-infrastructure-on-the-current-product)).
 
 ## Later
 

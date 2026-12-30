@@ -165,7 +165,7 @@ One PR per module, in this order; each joins `envs/prod` in the same PR, so the 
 - [x] `frontend` module, with the domain as an optional deployment setting
 - [x] `observability` module, with the CloudWatch agent and a watchdog in the `backend` module
 - [x] The application's `aws` profile: database access through IAM, the master secret from Secrets Manager ([guide](aws-profile.md)). The app reads nothing from SSM yet: the image tag there is read by the instance's user data, and SecureString parameters join when the app needs a secret other than the database's
-- [ ] The runbook's last step: gathering the first-apply checks of every module and the list of account prerequisites (applying `envs/prod`, both deploys, the smoke test, the alarms and the destroy are written)
+- [x] The runbook's last step: the [account prerequisites](terraform.md#account-prerequisites) and the [first-apply checks](terraform.md#first-apply-checks) of every module in one place
 - [ ] `notifications` module, postponed until slices 5 and 6 need it
 
 **Done when:** each module PR meets the [definition of done](#each-module-pr).
@@ -176,7 +176,7 @@ One PR per module, in this order; each joins `envs/prod` in the same PR, so the 
 - [ ] Add `infracost` to `flake.nix` (free API key, kept out of the repository) and run it on PRs
 - [ ] Build the backend image for arm64 too
 
-**Done when:** the infrastructure is [deploy-ready](#deploy-ready).
+**Done when:** the infrastructure is [deploy-ready](#deploy-ready), which closes release `v0.3.0` ([D-006](decisions.md#d-006--2026-12-29--the-next-release-is-v030-deploy-ready-infrastructure-on-the-current-product)).
 
 ### Phase 4: Ephemeral deploy and evidence
 - [ ] Add `awscli2` to `flake.nix`; apply the bootstrap and migrate its state ([runbook](terraform.md#first-deploy))

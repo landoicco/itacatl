@@ -3,20 +3,21 @@
 Where the work stands and what comes next. Product slices are detailed in the [rework roadmap](product-spec.md#rework-roadmap), infrastructure phases in the [infra plan](infra-plan.md#work-phases), and the reasons behind choices in [decisions](decisions.md) and the [ADRs](adr/README.md).
 
 ## Now
-_Updated 2026-12-20_
-- **Branch:** `docs/handoff-format`: move the state docs and the ADRs to the handoff formats ([D-004](decisions.md#d-004--2026-12-20--state-docs-follow-the-handoff-formats)), and apply a whole-repo docs review.
-- **Done:** on this branch, `docs/status.md` split into this page and [decisions](decisions.md), ADRs reformatted with an [index](adr/README.md), outdated docs and comments fixed, `/code-review high` findings applied (catalog mode recorded as [D-005](decisions.md#d-005--2026-12-20--catalog-mode-for-physical-stores)). Before it: [v0.2.0](https://github.com/landoicco/itacatl/releases) (tenant isolation), infra Phase 1 and Phase 2 except `notifications` and the runbook's last step, and #64 (origin header, sign-in rate limiting).
+_Updated 2026-12-29_
+- **Branch:** `docs/release-v0.3.0-definition`: define release `v0.3.0` as deploy-ready infrastructure on the current product ([D-006](decisions.md#d-006--2026-12-29--the-next-release-is-v030-deploy-ready-infrastructure-on-the-current-product)), and close the runbook.
+- **Done:** on this branch, D-006 recorded and linked from the README, the infra plan and the product spec; the runbook gained its [account prerequisites](terraform.md#account-prerequisites) and an index of every module's [first-apply checks](terraform.md#first-apply-checks). Before it: #67 (handoff formats), [v0.2.0](https://github.com/landoicco/itacatl/releases) (tenant isolation), infra Phases 1 and 2 except `notifications`, and #64 (origin header, sign-in rate limiting).
 - **Infrastructure:** ready but off; nothing is created in AWS until the maintainer launches, under a hard $30/month ceiling ([cost rules](infra-plan.md#cost-rules)).
-- **In progress / uncommitted:** nothing; the branch is pushed, the PR is not opened yet.
-- **Next:** open the PR and merge it; then Phase 3 of the infra plan: Infracost and the arm64 image build in CI.
+- **In progress / uncommitted:** this branch's changes, not committed yet.
+- **Next:** the arm64 image build in CI, then Infracost, then the `v0.3.0` release PR.
 - **Open questions:** none.
 
 ## Next
-1. Phase 3: Infracost and the arm64 image build in CI ([infra plan](infra-plan.md#phase-3-ci)).
-2. Close the runbook: every module's first-apply checks in one place, and the account prerequisites created by hand (hosted zone, AWS Budgets, the maintainer's sign-in).
-3. Slice 4, cash reservations; it may go before the infra items if the maintainer prefers.
-4. Slice 5, customer identity.
-5. Slice 6, bank transfers and notifications, with the `notifications` Terraform module.
+1. Build the backend image for arm64 in CI ([infra plan](infra-plan.md#phase-3-ci)).
+2. Infracost in CI, failing above the $30 ceiling; the maintainer adds the free API key as a repository secret.
+3. Release `v0.3.0`: version bump in `pom.xml` and `package.json`, tag and GitHub Release ([D-006](decisions.md#d-006--2026-12-29--the-next-release-is-v030-deploy-ready-infrastructure-on-the-current-product)).
+4. Slice 4, cash reservations.
+5. Slice 5, customer identity.
+6. Slice 6, bank transfers and notifications, with the `notifications` Terraform module.
 
 ## Loose ends
 - A 409 response for optimistic locking conflicts: slice 4, with the stock holds.
