@@ -139,7 +139,7 @@ Accepting a new one takes a reason that names what it would cost or why it does 
 
 ## Modules
 
-- **Versions:** a module declares only a lower bound for each provider (`>= 6.73` for AWS); the stack that uses it pins the version (`~> 6.73`) and its lock decides the exact one. Besides AWS, `database` uses `hashicorp/random`, which runs locally and needs no credentials, so the tests use the real one.
+- **Versions:** a module declares only a lower bound for each provider (`>= 6.73` for AWS); the stack that uses it pins the version (`~> 6.73`) and its lock decides the exact one. Besides AWS, `database` and `backend` use `hashicorp/random`, which runs locally and needs no credentials, so the tests use the real one.
 - **README:** what the module is for and why it is built that way, written by hand, followed by the inputs and outputs tables that `terraform-docs` generates between the `BEGIN_TF_DOCS` and `END_TF_DOCS` markers. The tables come from each variable's and output's `description`, so those are written for a reader of the README.
 - **Tests:** each module has its own `tests/`, with a mocked provider like the stacks.
 

@@ -39,7 +39,7 @@ A work in progress, built in the open.
 | Tenant isolation: Hibernate tenant filter | ✅ Done |
 | Tenant isolation: PostgreSQL Row-Level Security | ✅ Done |
 | Reservations and payments ([roadmap](docs/product-spec.md#rework-roadmap)) | 📋 Planned |
-| Terraform: bootstrap, modules, CI | 🚧 In progress |
+| Terraform: bootstrap, modules, cost and security checks in CI (deploy-ready in `v0.3.0`, not applied yet) | ✅ Done |
 | Ephemeral AWS deploy with load test and recovery evidence | 📋 Planned |
 
 ## Try it
@@ -100,9 +100,9 @@ flowchart LR
     end
 ```
 
-### AWS (planned)
+### AWS (ready, not deployed)
 
-A single low-cost production environment, deploy-ready but kept off: validated on every PR and applied only to capture evidence. Estimated at ~$25/month if left running (at most $29.80 in the worst month, checked in CI), under a hard ceiling of $30. Design in [ADR 0002](docs/adr/0002-low-cost-production-architecture.md).
+A single low-cost production environment, deploy-ready but kept off: validated on every PR, never applied to an account yet, and applied only to capture evidence. Notifications (SQS, Lambda, WhatsApp) wait for reservations ([infra plan](docs/infra-plan.md#terraform-layout)). Estimated at ~$25/month if left running (at most $29.80 in the worst month, checked in CI), under a hard ceiling of $30. Design in [ADR 0002](docs/adr/0002-low-cost-production-architecture.md).
 
 ```mermaid
 flowchart LR
@@ -112,7 +112,6 @@ flowchart LR
     subgraph vpc [VPC, no NAT]
         ec2["EC2 spot<br/>ASG min = max = 1"] --> rds[("RDS PostgreSQL<br/>single-AZ")]
     end
-    ec2 --> sqs[SQS] --> lambda[Lambda] --> wa([WhatsApp Cloud API])
 ```
 
 Layers, patterns and the rules that keep them: [architecture guide](docs/architecture.md).
@@ -137,7 +136,7 @@ Layers, patterns and the rules that keep them: [architecture guide](docs/archite
 
 **Delivery**
 - **One image, every environment:** Spring profiles change configuration only; the `aws` profile logs ECS JSON for CloudWatch.
-- **Guarded `main`:** CI (format, lint, tests, image builds) is required by a ruleset; actions are pinned to commit SHAs, and Dependabot sends grouped weekly updates ([CI and safeguards](docs/ci.md)).
+- **Guarded `main`:** CI (format, lint, tests, Terraform checks and cost ceiling, image builds) is required by a ruleset; actions are pinned to commit SHAs, and Dependabot sends grouped weekly updates ([CI and safeguards](docs/ci.md)).
 - **Reproducible toolchain:** JDK, Maven, Node and Terraform are pinned in a Nix flake, and CI runs in the same flake's shells; Terraform is HashiCorp's own binary, checked against its published SHA-256.
 - **Infrastructure tested without a cloud account:** Terraform's tests run against a mocked AWS provider, so the infrastructure is checked on every change and deployed only on purpose ([Terraform guide](docs/terraform.md)).
 
@@ -147,7 +146,7 @@ Layers, patterns and the rules that keep them: [architecture guide](docs/archite
 - **Frontend:** React 19, TypeScript, Vite, Tailwind CSS 4, React Router, TanStack Query, i18next
 - **Tests:** JUnit 6, Testcontainers, Vitest, Testing Library, MSW
 - **Database:** PostgreSQL 18
-- **Infrastructure:** Docker Compose today; AWS with Terraform planned
+- **Infrastructure:** Docker Compose locally; AWS with Terraform, ready to deploy (not applied yet)
 
 ## API
 

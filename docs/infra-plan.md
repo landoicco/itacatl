@@ -26,14 +26,17 @@ flowchart LR
         end
         ec2 --> rds
     end
-    ec2 --> sqs[SQS] --> lambda[Lambda] --> wa([WhatsApp Cloud API])
-    sqs -.-> dlq[(DLQ)]
+    subgraph later ["Not built yet: slices 5 and 6"]
+        sqs[SQS] --> lambda[Lambda] --> wa([WhatsApp Cloud API])
+        sqs -.-> dlq[(DLQ)]
+    end
+    ec2 -.-> sqs
 ```
 
 - **Backend:** an Auto Scaling group of one instance, spot only, using a mixed instances policy (`price-capacity-optimized` across several 2 GB Graviton types, such as `t4g.small`, `c6g.medium` and `c7g.medium`, in both zones) and capacity rebalancing. The ASG replaces the instance when it is reclaimed or fails. There is no on-demand fallback: listing several types and zones makes it rare for none of them to have spot capacity, and when that happens only the backend stops, while the database and its data are unaffected. 2 GB is the smallest size that fits the JVM, Docker and the SSM agent; a 1 GB `t4g.micro` would save about $2/month at the cost of out-of-memory restarts. The instance runs the backend image with Docker; the database never runs on it. CloudFront's origin is an Elastic IP, since every new instance has a new public IP: each instance takes it once the app answers its health check, at the price of the public IPv4 address it would have anyway.
 - **Database:** RDS PostgreSQL (PostGIS as an extension), smallest Graviton class, single-AZ. It is the one component kept whole: automated backups, encrypted storage, deletion protection and a final snapshot when it is destroyed, since the data is the only thing the ASG cannot rebuild. The master password is managed by RDS in Secrets Manager. The master user owns the tables and runs Flyway; the backend connects as `itacatl_app`, a role subject to Row-Level Security, which the backend itself creates before migrating ([how the role is created](tenant-isolation.md#how-the-role-is-created)). It signs in with IAM database authentication: a short-lived token from the instance's IAM role, so the runtime holds no database password.
 - **Frontend:** static build in S3, served by CloudFront. Same origin for the app and `/api`, so no CORS in AWS. The domain is set by whoever launches; without one, CloudFront's own `*.cloudfront.net` domain.
-- **Notifications:** the backend publishes to SQS; a Lambda outside the VPC sends the WhatsApp messages. Reservations stay synchronous, because they must check stock before confirming.
+- **Notifications (not built yet; slices 5 and 6):** the backend will publish to SQS; a Lambda outside the VPC sends the WhatsApp messages. Reservations stay synchronous, because they must check stock before confirming.
 - **Images:** ECR with a lifecycle policy that keeps the last few tags.
 - **Deploys:** the image tag lives in SSM Parameter Store; a deploy updates it and starts an ASG instance refresh. With a single instance this means a few minutes of downtime, accepted and documented.
 - **Configuration:** SSM Parameter Store (SecureString for secrets other than the database password).

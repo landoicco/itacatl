@@ -4,7 +4,7 @@ Instructions for AI coding assistants working on this repository. They are tool-
 
 ## Project
 
-Portfolio project **itacatl**. Currently a simple e-commerce CRUD (Spring Boot + React + PostgreSQL), being reworked into a multi-tenant marketplace where small businesses such as *fondas* publish dynamic menus and customers reserve food for pickup. It is built to be deployed to AWS with Terraform.
+Portfolio project **itacatl**. A multi-tenant marketplace (Spring Boot + React + PostgreSQL) where small businesses such as *fondas* publish dynamic menus and customers browse them; reserving food for pickup is still to come. The infrastructure is ready to deploy to AWS with Terraform, not applied yet.
 
 Start with "Where we are" below. Then read these before planning any feature or infrastructure work:
 
