@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Fails when a stack or module declares a resource type that resource-types.txt does not list, so
-# no billable resource joins the stacks without being priced. Run from the repository root.
+# no billable resource joins the stacks without being priced.
 set -euo pipefail
 
 cd "$(dirname "$0")"

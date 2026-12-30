@@ -4,7 +4,7 @@
 
 Make the application deployable to AWS with Terraform in a single environment, `prod`, built to be as cheap as possible. The target customers are small businesses, so the platform has to run at a cost that a marketplace of modest *fondas* can carry.
 
-The infrastructure is **deploy-ready but kept off**: it is checked on every PR without access to AWS (format, lint, security scan, tests against a mocked provider, cost estimate), and applied by the maintainer from their machine only to capture evidence, then destroyed. CI never gets AWS credentials. The design is recorded in [ADR 0002](adr/0002-low-cost-production-architecture.md); how the code is written, checked and deployed, in the [Terraform guide](terraform.md).
+The infrastructure is **deploy-ready but kept off**: it is checked on every PR without access to AWS (format, lint, security scan, tests against a mocked provider, cost checks), and applied by the maintainer from their machine only to capture evidence, then destroyed. CI never gets AWS credentials. The design is recorded in [ADR 0002](adr/0002-low-cost-production-architecture.md); how the code is written, checked and deployed, in the [Terraform guide](terraform.md).
 
 The same application image runs locally and in AWS; only configuration changes. Product scope lives in [product-spec.md](product-spec.md).
 
@@ -124,7 +124,7 @@ The infrastructure is finished when it is **deploy-ready**: on the day the maint
 
 1. CI passes `fmt`, `tflint`, `validate`, `terraform-docs` and the mocked tests; from the `backend` module on, `trivy` finds nothing that was not accepted on purpose.
 2. The module joins `envs/prod`, and the stack's tests check how it is wired to the others.
-3. Its cost fits the [estimate](#estimated-monthly-cost-if-left-running).
+3. Its cost fits the [estimate](#estimated-monthly-cost-if-left-running): its resource types are in `infra/resource-types.txt` and the worst-month test still passes.
 4. Docs: the module's README, the tests table of the [Terraform guide](terraform.md), its step in the runbook, and what to check about it on the first apply, such as values a mock cannot verify against AWS (instance types, engine versions).
 5. The [roadmap](roadmap.md) is updated.
 

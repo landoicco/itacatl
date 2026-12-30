@@ -39,8 +39,8 @@ variable "spot_max_price" {
   type        = number
   default     = 0.0125
 
-  # Without a price, AWS caps spot at the on-demand price, which leaves the bill unbounded by the
-  # estimate. A positive number is required so a cap can never be removed by accident.
+  # Without a price, AWS caps spot at the on-demand price, which would take the bill past the $30
+  # ceiling. A positive number is required so a cap can never be removed by accident.
   validation {
     condition     = var.spot_max_price > 0
     error_message = "Give a positive maximum spot price, in USD per hour."
