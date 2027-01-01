@@ -37,7 +37,7 @@
         <java.version>21</java.version>
         <spring-cloud-aws.version>4.2.2</spring-cloud-aws.version>
         <aws-advanced-jdbc-wrapper.version>4.8.0</aws-advanced-jdbc-wrapper.version>
-        <bucket4j.version>8.23.0</bucket4j.version>
+        <bucket4j.version>8.24.0</bucket4j.version>
     </properties>
     <dependencyManagement>
         <dependencies>
